@@ -35,6 +35,7 @@ class BRecordsHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.add_cors_headers()
         self.end_headers()
         self.wfile.write(body)
 
@@ -111,6 +112,20 @@ class BRecordsHandler(BaseHTTPRequestHandler):
         delete_app_storage(key)
         self.send_json(200, {"ok": True})
 
+    def add_cors_headers(self) -> None:
+        origin = self.headers.get("Origin", "")
+        allowed = {item.strip().rstrip("/") for item in os.environ.get("FRONTEND_ORIGINS", "").split(",") if item.strip()}
+        if origin.rstrip("/") in allowed:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Methods", "GET, PUT, DELETE, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+
+    def do_OPTIONS(self) -> None:  # noqa: N802
+        self.send_response(204)
+        self.add_cors_headers()
+        self.end_headers()
+
     def serve_file(self, path: Path) -> None:
         try:
             body = path.read_bytes()
@@ -123,6 +138,7 @@ class BRecordsHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
+        self.add_cors_headers()
         self.end_headers()
         self.wfile.write(body)
 
@@ -131,8 +147,8 @@ class BRecordsHandler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    host = os.environ.get("B_RECORDS_HOST", "127.0.0.1")
-    port = int(os.environ.get("B_RECORDS_PORT", "8000"))
+    host = os.environ.get("B_RECORDS_HOST", "0.0.0.0")
+    port = int(os.environ.get("PORT", os.environ.get("B_RECORDS_PORT", "8000")))
     initialize_database()
     print(f"B-records ERP running at http://{host}:{port}")
     ThreadingHTTPServer((host, port), BRecordsHandler).serve_forever()

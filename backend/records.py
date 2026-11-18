@@ -5,14 +5,48 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+from contextlib import contextmanager
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = Path(os.environ.get("B_RECORDS_DB", ROOT / "data" / "b_records.sqlite3"))
+DATABASE_URL = os.environ.get("DATABASE_URL", "")
+
+
+class PostgresConnection:
+    """Small adapter that keeps the existing SQLite-style query code usable."""
+    def __init__(self, connection):
+        self.connection = connection
+
+    def execute(self, query, params=()):
+        cursor = self.connection.cursor()
+        cursor.execute(query.replace("?", "%s"), params)
+        return cursor
+
+    def executemany(self, query, rows):
+        cursor = self.connection.cursor()
+        cursor.executemany(query.replace("?", "%s"), rows)
+        return cursor
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        if exc_type:
+            self.connection.rollback()
+        else:
+            self.connection.commit()
+        self.connection.close()
 
 
 def connect_db() -> sqlite3.Connection:
+    if DATABASE_URL:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        raw = psycopg.connect(DATABASE_URL, row_factory=dict_row)
+        return PostgresConnection(raw)
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(DB_PATH)
     db.row_factory = sqlite3.Row
@@ -21,14 +55,14 @@ def connect_db() -> sqlite3.Connection:
                id INTEGER PRIMARY KEY CHECK (id = 1),
                batch_type TEXT NOT NULL,
                state_json TEXT NOT NULL,
-               updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+               updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
            )"""
     )
     db.execute(
         """CREATE TABLE IF NOT EXISTS app_storage (
                storage_key TEXT PRIMARY KEY,
                storage_value TEXT NOT NULL,
-               updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+               updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
            )"""
     )
     return db
@@ -49,7 +83,7 @@ def get_active_batch() -> dict | None:
     return {
         "type": row["batch_type"],
         "state": json.loads(row["state_json"]),
-        "updatedAt": row["updated_at"],
+        "updatedAt": str(row["updated_at"]),
     }
 
 

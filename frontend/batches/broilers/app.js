@@ -1,10 +1,12 @@
-﻿(function () {
+(function () {
   "use strict";
+  const API_BASE = String(window.B_RECORDS_API_URL || "").replace(/\/$/, "");
+  function apiUrl(path) { return API_BASE + path; }
   const STORAGE_KEY = "bRecords.batch.v1";
   let serverSaveQueue = Promise.resolve();
   function queueServerStorage(items) {
     serverSaveQueue = serverSaveQueue.catch(() => {}).then(async () => {
-      const response = await fetch("/api/storage", {
+      const response = await fetch(apiUrl("/api/storage"), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items }),
@@ -14,7 +16,7 @@
   }
   async function loadServerStorage() {
     try {
-      const response = await fetch("/api/storage", { cache: "no-store" });
+      const response = await fetch(apiUrl("/api/storage"), { cache: "no-store" });
       if (!response.ok) return;
       const result = await response.json();
       const merged = {};
@@ -31,7 +33,7 @@
   }
   async function loadServerBatch() {
     try {
-      const response = await fetch("/api/batch", { cache: "no-store" });
+      const response = await fetch(apiUrl("/api/batch"), { cache: "no-store" });
       if (!response.ok) return;
       const result = await response.json();
       if (result.batch && result.batch.state) {
@@ -45,7 +47,7 @@
     const type = currentType || detectType(state);
     const body = JSON.stringify({ type, state });
     serverSaveQueue = serverSaveQueue.catch(() => {}).then(async () => {
-      const response = await fetch("/api/batch", {
+      const response = await fetch(apiUrl("/api/batch"), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body,
@@ -92,7 +94,7 @@
     } catch (e) {}
     try { localStorage.removeItem(key); } catch (e) {}
     if (key.startsWith("bRecords.")) {
-      fetch("/api/storage?key=" + encodeURIComponent(key), { method: "DELETE" }).catch(() => {});
+      fetch(apiUrl("/api/storage?key=" + encodeURIComponent(key)), { method: "DELETE" }).catch(() => {});
     }
   }
 
