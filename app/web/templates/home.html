@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}B-records — Poultry batch records{% endblock %}
+{% block content %}
+<section class="hero card">
+  <p class="eyebrow">BOONO INNOVZ TEAM</p>
+  <h1>B-records</h1>
+  <p class="lead">Your poultry records save on this phone first and sync to your farm when you have signal.</p>
+  <div class="actions" id="accountActions"><a class="button" href="/sign-in">Sign in</a><a class="button secondary" href="/register">Create an account</a></div>
+  <p class="small-note" id="farmLabel" hidden></p>
+</section>
+<section class="card batch-panel" id="batchPanel" hidden>
+  <div class="section-heading"><div><p class="eyebrow">YOUR FARM</p><h2>Batches</h2></div><span class="sync-status local-status" id="localStatus">On this phone</span></div>
+  <div class="batch-list" id="batchList"></div>
+  <form id="newBatchForm" class="new-batch" hidden>
+    <h3>Start a batch</h3>
+    <label>Production type<select name="batch_type" required><option value="broiler">Broiler</option><option value="layer">Layer</option></select></label>
+    <label>Batch name<input name="name" maxlength="160" placeholder="e.g. House 1 — November" required></label>
+    <label>Placement date<input type="date" name="placement_date"></label>
+    <label>Farmer or worker name<input name="farmer_name" maxlength="160"></label>
+    <button class="button">Save batch on this phone</button>
+    <p class="form-message" id="batchMessage" role="status" aria-live="polite"></p>
+  </form>
+  <button class="button secondary" id="newBatchButton" type="button" hidden>New batch</button>
+</section>
+<section class="notice" id="offlineNotice" hidden><strong>Offline ready</strong><p>Open the app and record your farm day. Your entries wait safely on this phone until you reconnect.</p></section>
+{% endblock %}

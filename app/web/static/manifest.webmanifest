@@ -1,0 +1,11 @@
+{
+  "name": "B-records",
+  "short_name": "B-records",
+  "description": "Poultry batch records by Boono Innovz Team",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f6f3",
+  "theme_color": "#1f4d3a",
+  "icons": [{"src": "/static/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}

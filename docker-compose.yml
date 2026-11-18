@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: b_records
+      POSTGRES_USER: b_records
+      POSTGRES_PASSWORD: b_records
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U b_records -d b_records"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  web:
+    build: .
+    environment:
+      APP_ENV: development
+      SECRET_KEY: ${SECRET_KEY:-compose-local-development-secret-change-this}
+      DATABASE_URL: postgresql+psycopg://b_records:b_records@db:5432/b_records
+      PUBLIC_ORIGIN: http://localhost:8000
+      SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-90}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-B-records <noreply@example.com>}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  postgres_data:
