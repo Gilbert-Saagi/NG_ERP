@@ -1,4 +1,4 @@
-const CACHE = "b-records-shell-v2-3";
+const CACHE = "b-records-shell-v2-4";
 const SHELL = ["/", "/static/offline.html", "/static/css/app.css", "/static/js/app.js",
   "/static/js/db.js", "/static/js/sync.js", "/static/js/batch-list.js",
   "/static/manifest.webmanifest", "/static/icons/icon.svg", "/static/icons/saagi-logo.svg"];

@@ -1,8 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 72" role="img" aria-labelledby="title">
-  <title id="title">SAAGI</title>
-  <g fill="none" stroke="#e45f17" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6">
-    <path d="M38 8c-7-4-18-3-23 3-8 10-1 17 9 23l10 7c8 6 9 14 3 22"/>
-    <path d="M16 62 29 29l16 33M23 47h17M35 43l10 19M46 39l9 23"/>
-  </g>
-  <text x="83" y="49" fill="#101716" font-family="Helvetica Neue, Arial, sans-serif" font-size="27" font-weight="300" letter-spacing="5.2">SAAGI</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="title">
+  <title id="title">Logo mark</title>
+  <path fill="#e45f17" d="M34 5c-12-4-24 2-26 13-2 9 4 15 15 22l13 8c6 4 8 8 5 13-3 5-10 6-17 2l-7-5-7 8c8 7 17 10 27 7 12-3 18-14 14-25-2-6-7-10-15-15L23 25c-5-3-7-6-5-9 2-5 8-6 14-3l7 4 5-9c-3-1-6-2-10-3Z"/>
+  <path fill="#e45f17" d="M11 67 33 15l28 52H49L34 38 23 63h15l5 9H9Z"/>
 </svg>
