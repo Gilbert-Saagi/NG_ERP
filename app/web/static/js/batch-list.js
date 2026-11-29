@@ -1,13 +1,19 @@
-import { getMeta, listOutbox, openLocalDb, saveBatchAndQueue, setMeta, transactionDone, uuid7 } from "./db.js";
-import { scheduleSync } from "./sync.js";
+import { getMeta, openLocalDb, saveLocalBatch, setMeta, uuid7 } from "./db.js";
 
-const panel = document.querySelector("#batchPanel");
+const TYPES = {
+  broiler: { label: "Broiler", icon: "🐔" },
+  layer: { label: "Layer", icon: "🥚" },
+  breeder: { label: "Breeder", icon: "🪺" },
+};
+
 const list = document.querySelector("#batchList");
+const formPanel = document.querySelector("#formPanel");
 const form = document.querySelector("#newBatchForm");
-const createButton = document.querySelector("#newBatchButton");
-const actions = document.querySelector("#accountActions");
-const farmLabel = document.querySelector("#farmLabel");
-const offlineNotice = document.querySelector("#offlineNotice");
+const filterButtons = [...document.querySelectorAll("[data-filter]")];
+let batches = [];
+let currentFilter = "all";
+let farmId = null;
+let farmReady = null;
 
 function addText(parent, tag, value, className) {
   const node = document.createElement(tag);
@@ -17,11 +23,10 @@ function addText(parent, tag, value, className) {
   return node;
 }
 
-async function listBatches(farmId) {
+async function readBatches() {
   const db = await openLocalDb();
-  const tx = db.transaction("batches", "readonly");
   const rows = await new Promise((resolve, reject) => {
-    const request = tx.objectStore("batches").getAll();
+    const request = db.transaction("batches", "readonly").objectStore("batches").getAll();
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
@@ -30,114 +35,146 @@ async function listBatches(farmId) {
     .sort((a, b) => String(b.placement_date || "").localeCompare(String(a.placement_date || "")));
 }
 
-function renderBatches(batches) {
-  list.replaceChildren();
-  if (!batches.length) {
-    addText(list, "p", "No batches saved on this phone yet.", "empty-state");
-    return;
+function formatDate(value) {
+  if (!value) return "Date not set";
+  const date = new Date(`${value}T00:00:00`);
+  return new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" }).format(date);
+}
+
+function localDateValue() {
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  return now.toISOString().slice(0, 10);
+}
+
+function renderCard(batch) {
+  const type = TYPES[batch.batch_type] || TYPES.broiler;
+  const card = document.createElement("article");
+  card.className = `batch-card ${batch.batch_type || "broiler"}`;
+  card.dataset.type = batch.batch_type || "broiler";
+
+  addText(card, "span", type.icon, "batch-type-icon");
+  const content = document.createElement("div");
+  content.className = "batch-content";
+  const topline = document.createElement("div");
+  topline.className = "batch-topline";
+  addText(topline, "span", type.label, "batch-type");
+  content.append(topline);
+  addText(content, "h3", batch.name || "Unnamed flock");
+  const details = document.createElement("div");
+  details.className = "batch-details";
+  addText(details, "span", formatDate(batch.placement_date));
+  if (batch.house_pen) addText(details, "span", batch.house_pen);
+  content.append(details);
+  card.append(content);
+  if (Number(batch.initial_birds) > 0) {
+    addText(card, "span", `${Number(batch.initial_birds).toLocaleString()} birds`, "batch-birds");
   }
-  for (const batch of batches) {
-    const card = document.createElement("article");
-    card.className = `batch-card ${batch.batch_type === "layer" ? "layer" : "broiler"}`;
-    const type = batch.batch_type === "layer" ? "Layer" : "Broiler";
-    addText(card, "span", type, "batch-type");
-    addText(card, "h3", batch.name || "Untitled batch");
-    const details = [batch.placement_date, batch.farmer_name].filter(Boolean).join(" · ");
-    if (details) addText(card, "p", details, "batch-details");
-    if (batch.sync_status === "waiting") addText(card, "span", "Waiting to sync", "batch-pending");
-    if (batch.sync_status === "attention") addText(card, "span", "Needs review", "batch-attention");
-    list.append(card);
+  return card;
+}
+
+function render() {
+  const visible = batches.filter((batch) => currentFilter === "all" || batch.batch_type === currentFilter);
+  list.replaceChildren();
+  if (!visible.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    addText(empty, "span", currentFilter === "all" ? "＋" : (TYPES[currentFilter]?.icon || "＋"), "empty-mark");
+    addText(empty, "h3", currentFilter === "all" ? "Your flock register starts here" : `No ${TYPES[currentFilter]?.label.toLowerCase() || ""} flocks yet`);
+    addText(empty, "p", "Create a flock to begin keeping your production records together.");
+    const button = addText(empty, "button", "Start a flock", "button");
+    button.type = "button";
+    button.addEventListener("click", () => openForm(currentFilter === "all" ? "broiler" : currentFilter));
+    list.append(empty);
+  } else {
+    visible.forEach((batch) => list.append(renderCard(batch)));
+  }
+
+  document.querySelector("#activeCount").textContent = String(batches.length);
+  const birds = batches.reduce((total, batch) => total + Math.max(0, Number(batch.initial_birds) || 0), 0);
+  document.querySelector("#birdCount").textContent = birds.toLocaleString();
+  for (const type of Object.keys(TYPES)) {
+    const count = batches.filter((batch) => batch.batch_type === type).length;
+    const node = document.querySelector(`[data-count="${type}"]`);
+    if (node) node.textContent = String(count);
   }
 }
 
-async function boot() {
-  let farm = null;
-  let userId = await getMeta("active_user_id");
-  let canUseCache = !navigator.onLine;
-  const queued = await listOutbox();
-  if (navigator.onLine) {
-    try {
-      const sessionResponse = await fetch("/api/v1/auth/session", { cache: "no-store" });
-      const session = await sessionResponse.json();
-      if (session.authenticated) {
-        if (userId && userId !== session.user.id && queued.length) {
-          actions.hidden = false;
-          farmLabel.hidden = false;
-          farmLabel.textContent = "Sign back in to the account with changes waiting to sync.";
-          return;
-        }
-        userId = session.user.id;
-        await setMeta("active_user_id", userId);
-        const response = await fetch("/api/v1/farms", { cache: "no-store" });
-        const result = await response.json();
-        const farms = result.items || [];
-        const stored = await getMeta("active_farm_id");
-        farm = farms.find((item) => item.id === stored) || farms[0] || null;
-        if (farm) {
-          await setMeta("active_farm_id", farm.id);
-          await setMeta("farm", { ...farm, user_id: userId });
-        }
-      } else {
-        actions.hidden = false;
-      }
-    } catch { canUseCache = true; /* A cached farm can still be opened when the network drops. */ }
+function setFilter(filter) {
+  currentFilter = filter;
+  for (const button of filterButtons) {
+    const active = button.dataset.filter === filter;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  }
+  render();
+}
+
+function openForm(type = "broiler") {
+  form.elements.batch_type.value = TYPES[type] ? type : "broiler";
+  formPanel.hidden = false;
+  form.elements.name.focus();
+  formPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function closeForm() {
+  formPanel.hidden = true;
+  document.querySelector("#batchMessage").textContent = "";
+}
+
+async function initializeFarm() {
+  let activeId = await getMeta("active_farm_id");
+  let farm = await getMeta("farm");
+  if (!activeId) activeId = uuid7();
+  if (!farm || farm.id !== activeId) farm = { id: activeId, name: "My farm" };
+  farmId = activeId;
+  await setMeta("active_farm_id", activeId);
+  await setMeta("farm", farm);
+}
+
+export function initBatchList() {
+  if (!list || !form || !formPanel) return;
+
+  document.querySelector("#newBatchButton").addEventListener("click", () => openForm());
+  document.querySelector("#closeForm").addEventListener("click", closeForm);
+  document.querySelector("#cancelForm").addEventListener("click", closeForm);
+  for (const button of filterButtons) button.addEventListener("click", () => setFilter(button.dataset.filter));
+  for (const button of document.querySelectorAll(".system-card[data-type-filter]")) {
+    button.addEventListener("click", () => setFilter(button.dataset.typeFilter));
   }
 
-  if (!farm && canUseCache) {
-    const farmId = await getMeta("active_farm_id");
-    const cached = await getMeta("farm");
-    if (farmId && cached?.id === farmId && (!userId || cached.user_id === userId)) farm = cached;
-  }
-  if (!farm) {
-    actions.hidden = false;
-    if (!navigator.onLine) offlineNotice.hidden = false;
-    return;
-  }
-  panel.hidden = false;
-  actions.hidden = true;
-  farmLabel.hidden = false;
-  farmLabel.textContent = `${farm.name}${navigator.onLine ? "" : " · Offline"}`;
-  const role = farm.role || (await getMeta("farm_role")) || "owner";
-  await setMeta("farm_role", role);
-  createButton.hidden = role === "worker";
-  renderBatches(await listBatches(farm.id));
-  window.addEventListener("b-records:synced", async () => renderBatches(await listBatches(farm.id)));
-  createButton.addEventListener("click", () => { form.hidden = !form.hidden; if (!form.hidden) form.querySelector("[name=name]").focus(); });
+  form.elements.placement_date.value = localDateValue();
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const message = document.querySelector("#batchMessage");
     const values = Object.fromEntries(new FormData(form).entries());
-    const timestamp = new Date().toISOString();
-    const id = uuid7();
-    const batch = {
-      id, farm_id: farm.id, batch_type: values.batch_type, name: String(values.name).trim(),
-      placement_date: values.placement_date || null, farmer_name: String(values.farmer_name || "").trim() || null,
-      house_pen: null, house_length_m: null, house_width_m: null, supplier_name: null,
-      status: "active", comments: null, version: 0, created_by: userId || null,
-      updated_by: userId || null, updated_at: timestamp, deleted_at: null,
-    };
-    const fields = { batch_type: batch.batch_type, name: batch.name,
-      placement_date: batch.placement_date, farmer_name: batch.farmer_name };
-    batch.sync_status = "waiting";
     try {
-      await saveBatchAndQueue(batch, fields);
+      await farmReady;
+      const timestamp = new Date().toISOString();
+      const batch = {
+        id: uuid7(), farm_id: farmId, batch_type: values.batch_type,
+        name: String(values.name).trim(), placement_date: values.placement_date || null,
+        initial_birds: Number(values.initial_birds), house_pen: String(values.house_pen || "").trim() || null,
+        status: "active", version: 0, created_by: null, updated_by: null,
+        updated_at: timestamp, deleted_at: null,
+      };
+      await saveLocalBatch(batch);
+      batches = await readBatches();
+      render();
+      setFilter("all");
+      form.reset();
+      form.elements.placement_date.value = localDateValue();
+      closeForm();
     } catch (error) {
-      message.textContent = "Could not save this batch on the phone. Your form is still here; try again.";
-      console.warn("Local batch save failed.", error);
-      return;
+      message.textContent = error.message || "Could not save this flock in this browser.";
     }
-    renderBatches(await listBatches(farm.id));
-    form.reset();
-    form.hidden = true;
-    message.textContent = "Saved on this phone. It will sync when you have signal.";
-    scheduleSync();
   });
-}
 
-export function initBatchList() {
-  if (!panel) return;
-  boot().catch((error) => {
-    const message = document.querySelector("#batchMessage");
-    if (message) message.textContent = error.message || "Could not open this farm on the phone.";
+  farmReady = initializeFarm().then(async () => {
+    batches = await readBatches();
+    render();
+  });
+  farmReady.catch((error) => {
+    document.querySelector("#batchMessage").textContent = error.message || "Could not open the local flock register.";
   });
 }

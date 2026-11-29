@@ -3,17 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1f4d3a">
-  <meta name="description" content="B-records poultry batch records">
+  <meta name="theme-color" content="#1d2a28">
+  <meta name="description" content="B-records flock management for broilers, layers and breeders by Boono Innovz Team.">
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/css/app.css">
   <title>{% block title %}B-records{% endblock %}</title>
 </head>
 <body>
-  <header class="topbar"><a class="brand" href="/" aria-label="B-records home"><span class="brand-mark">B</span><span>B-records</span></a><button class="sync-status" id="syncStatus" type="button" aria-label="Sync status">Ready</button></header>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="B-records home"><span class="brand-mark">B</span><span class="brand-copy"><strong>B-records</strong><small>Boono Innovz Team</small></span></a>
+    <span class="workspace-badge"><span class="status-dot"></span> Local workspace</span>
+  </header>
   <main class="page">{% block content %}{% endblock %}</main>
-  <footer class="footer">B-records by Boono Innovz Team</footer>
+  <footer class="footer">B-records <span>&nbsp;by&nbsp;</span> <strong>Boono Innovz Team</strong></footer>
   <script type="module" src="/static/js/app.js"></script>
 </body>
 </html>

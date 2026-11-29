@@ -67,8 +67,8 @@ def _normalize_fields(fields: dict[str, Any], *, creating: bool) -> dict[str, An
     clean: dict[str, Any] = {}
     for key, value in fields.items():
         if key == "batch_type":
-            if not isinstance(value, str) or value not in {"broiler", "layer"}:
-                raise ValueError("Choose broiler or layer for the batch type.")
+            if not isinstance(value, str) or value not in {"broiler", "layer", "breeder"}:
+                raise ValueError("Choose broiler, layer, or breeder for the batch type.")
             clean[key] = value
         elif key == "status":
             if not isinstance(value, str) or value not in {"active", "closed", "archived"}:

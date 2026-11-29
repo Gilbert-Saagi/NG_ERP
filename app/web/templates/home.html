@@ -1,26 +1,90 @@
 {% extends "base.html" %}
-{% block title %}B-records — Poultry batch records{% endblock %}
+{% block title %}B-records — Flock management{% endblock %}
 {% block content %}
-<section class="hero card">
-  <p class="eyebrow">BOONO INNOVZ TEAM</p>
-  <h1>B-records</h1>
-  <p class="lead">Your poultry records save on this phone first and sync to your farm when you have signal.</p>
-  <div class="actions" id="accountActions"><a class="button" href="/sign-in">Sign in</a><a class="button secondary" href="/register">Create an account</a></div>
-  <p class="small-note" id="farmLabel" hidden></p>
+<section class="welcome-row">
+  <div>
+    <p class="eyebrow">BOONO INNOVZ TEAM</p>
+    <h1>Flock management</h1>
+    <p class="lead">A clear view of every flock, from placement to production.</p>
+  </div>
+  <button class="button" id="newBatchButton" type="button"><span aria-hidden="true">＋</span> New flock</button>
 </section>
-<section class="card batch-panel" id="batchPanel" hidden>
-  <div class="section-heading"><div><p class="eyebrow">YOUR FARM</p><h2>Batches</h2></div><span class="sync-status local-status" id="localStatus">On this phone</span></div>
-  <div class="batch-list" id="batchList"></div>
-  <form id="newBatchForm" class="new-batch" hidden>
-    <h3>Start a batch</h3>
-    <label>Production type<select name="batch_type" required><option value="broiler">Broiler</option><option value="layer">Layer</option></select></label>
-    <label>Batch name<input name="name" maxlength="160" placeholder="e.g. House 1 — November" required></label>
-    <label>Placement date<input type="date" name="placement_date"></label>
-    <label>Farmer or worker name<input name="farmer_name" maxlength="160"></label>
-    <button class="button">Save batch on this phone</button>
+
+<section class="summary-grid" aria-label="Farm overview">
+  <article class="summary-card">
+    <span class="summary-label">Active flocks</span>
+    <strong class="summary-value" id="activeCount">0</strong>
+    <span class="summary-foot">Across all production types</span>
+  </article>
+  <article class="summary-card">
+    <span class="summary-label">Birds placed</span>
+    <strong class="summary-value" id="birdCount">0</strong>
+    <span class="summary-foot">Starting flock size</span>
+  </article>
+  <article class="summary-card">
+    <span class="summary-label">Production systems</span>
+    <strong class="summary-value">03</strong>
+    <span class="summary-foot">Broilers · Layers · Breeders</span>
+  </article>
+</section>
+
+<section class="production-section" aria-labelledby="systemsHeading">
+  <div class="section-heading">
+    <div><p class="eyebrow">PRODUCTION</p><h2 id="systemsHeading">Your systems</h2></div>
+    <span class="local-label"><span class="status-dot"></span> Device storage</span>
+  </div>
+  <div class="system-grid">
+    <button class="system-card broiler" type="button" data-type-filter="broiler">
+      <span class="system-icon" aria-hidden="true">🐔</span>
+      <span class="system-copy"><strong>Broilers</strong><small>Meat-bird flock register</small></span>
+      <span class="system-count" data-count="broiler">0</span>
+    </button>
+    <button class="system-card layer" type="button" data-type-filter="layer">
+      <span class="system-icon" aria-hidden="true">🥚</span>
+      <span class="system-copy"><strong>Layers</strong><small>Egg-production flock register</small></span>
+      <span class="system-count" data-count="layer">0</span>
+    </button>
+    <button class="system-card breeder" type="button" data-type-filter="breeder">
+      <span class="system-icon" aria-hidden="true">🪺</span>
+      <span class="system-copy"><strong>Breeders</strong><small>Breeding flock register</small></span>
+      <span class="system-count" data-count="breeder">0</span>
+    </button>
+  </div>
+</section>
+
+<section class="records-section" aria-labelledby="recordsHeading">
+  <div class="section-heading records-heading">
+    <div><p class="eyebrow">FLOCK REGISTER</p><h2 id="recordsHeading">Your flocks</h2></div>
+    <div class="filters" role="group" aria-label="Filter flocks">
+      <button class="filter-button active" type="button" data-filter="all" aria-pressed="true">All</button>
+      <button class="filter-button" type="button" data-filter="broiler" aria-pressed="false">Broilers</button>
+      <button class="filter-button" type="button" data-filter="layer" aria-pressed="false">Layers</button>
+      <button class="filter-button" type="button" data-filter="breeder" aria-pressed="false">Breeders</button>
+    </div>
+  </div>
+  <div class="batch-list" id="batchList" aria-live="polite"></div>
+</section>
+
+<section class="form-card" id="formPanel" hidden aria-labelledby="formHeading">
+  <div class="section-heading"><div><p class="eyebrow">FLOCK SETUP</p><h2 id="formHeading">Start a flock</h2></div><button class="icon-button" type="button" id="closeForm" aria-label="Close form">×</button></div>
+  <form id="newBatchForm" class="new-batch">
+    <div class="form-grid">
+      <label>Production type
+        <select name="batch_type" required>
+          <option value="broiler">Broilers</option>
+          <option value="layer">Layers</option>
+          <option value="breeder">Breeders</option>
+        </select>
+      </label>
+      <label>Flock name<input name="name" maxlength="160" placeholder="e.g. House 1 · November" required></label>
+      <label>Placement date<input type="date" name="placement_date" required></label>
+      <label>Birds placed<input type="number" name="initial_birds" min="1" step="1" inputmode="numeric" placeholder="e.g. 500" required></label>
+      <label>House or pen<input name="house_pen" maxlength="160" placeholder="e.g. House 1"></label>
+    </div>
+    <div class="form-actions"><button class="button" type="submit">Save flock</button><button class="button secondary" id="cancelForm" type="button">Cancel</button></div>
     <p class="form-message" id="batchMessage" role="status" aria-live="polite"></p>
   </form>
-  <button class="button secondary" id="newBatchButton" type="button" hidden>New batch</button>
 </section>
-<section class="notice" id="offlineNotice" hidden><strong>Offline ready</strong><p>Open the app and record your farm day. Your entries wait safely on this phone until you reconnect.</p></section>
+
+<aside class="storage-note"><span aria-hidden="true">ⓘ</span><p>Records are saved in this browser on this device. Sign-in and cloud sync will be added later.</p></aside>
 {% endblock %}
