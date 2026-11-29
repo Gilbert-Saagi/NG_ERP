@@ -8,6 +8,7 @@ SAAGI is a minimal poultry flock register for broilers, layers, and breeders. Th
 - Create a flock with its type, name, placement date, starting bird count, and house or pen.
 - See the active flock and starting bird totals at a glance.
 - Records stay in this browser’s IndexedDB. They are not yet synced to Neon or shared between devices.
+- Open a broiler batch to use Today, Batch Setup, Feed Program, Daily Record, Medication Log, Operational Costs, Sales, and Batch Report.
 
 ## Run locally
 
@@ -28,4 +29,4 @@ The Render start command applies Alembic migrations before starting Uvicorn. `/a
 
 ## Reference system
 
-`legacy/reference/B-records.html` is retained as a reference for the older offline broiler and layer workflows. The current shell is being rebuilt around a shared flock register before those production workflows and breeder records are added.
+`legacy/reference/B-records.html` is retained as a reference for the older offline broiler and layer workflows. Broiler entries currently save locally; the layer and breeder workspaces and their production records remain to be migrated.

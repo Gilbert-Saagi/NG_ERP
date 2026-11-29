@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Broilers — SAAGI{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/css/broiler.css">{% endblock %}
+{% block content %}
+<div class="module-toolbar">
+  <a class="back-link" href="/">← Dashboard</a>
+  <div class="module-toolbar-actions"><span class="local-label"><span class="status-dot"></span> Saved on this device</span><button class="button secondary" id="newBroilerBatch" type="button">＋ New batch</button></div>
+</div>
+<section class="module-heading">
+  <div><p class="eyebrow">PRODUCTION WORKSPACE</p><h1>Broilers</h1><p class="lead">Manage a batch from placement through sale.</p></div>
+  <label class="batch-picker-label" id="batchPickerWrap" hidden>Current batch<select id="batchPicker"></select></label>
+</section>
+
+<nav class="module-tabs" aria-label="Broiler record sections" role="tablist">
+  <button class="module-tab active" type="button" role="tab" aria-selected="true" data-tab="today">Today</button>
+  <button class="module-tab" type="button" role="tab" aria-selected="false" data-tab="setup">Batch Setup</button>
+  <button class="module-tab" type="button" role="tab" aria-selected="false" data-tab="feed">Feed Program</button>
+  <button class="module-tab" type="button" role="tab" aria-selected="false" data-tab="daily">Daily Record</button>
+  <button class="module-tab" type="button" role="tab" aria-selected="false" data-tab="medication">Medication Log</button>
+  <button class="module-tab" type="button" role="tab" aria-selected="false" data-tab="costs">Operational Costs</button>
+  <button class="module-tab" type="button" role="tab" aria-selected="false" data-tab="sales">Sales</button>
+  <button class="module-tab" type="button" role="tab" aria-selected="false" data-tab="report">Batch Report</button>
+</nav>
+
+<section class="module-panel active" role="tabpanel" data-panel="today">
+  <div class="panel-heading"><div><p class="eyebrow">DAILY ENTRY</p><h2>Today</h2><p class="panel-hint">Enter the day’s feed, mortality and weight. It updates your daily record and report.</p></div><button class="button secondary" type="button" data-go-tab="setup">Batch setup</button></div>
+  <div class="today-layout">
+    <form class="module-card module-form" id="todayForm">
+      <div class="form-grid">
+        <label>Date<input type="date" name="date" required></label>
+        <label>Feed consumed (kg)<input type="number" name="feed_kg" min="0" step="0.01" inputmode="decimal"></label>
+        <label>Water used (L)<input type="number" name="water_l" min="0" step="0.1" inputmode="decimal"></label>
+        <label>Mortality<input type="number" name="mortality" min="0" step="1" inputmode="numeric"></label>
+        <label>Average bird weight (g)<input type="number" name="avg_weight_g" min="0" step="1" inputmode="numeric"></label>
+        <label>Temperature (°C)<input type="number" name="temperature_c" step="0.1" inputmode="decimal"></label>
+      </div>
+      <label>Notes<input name="notes" maxlength="500" placeholder="Anything unusual today"></label>
+      <div class="form-actions"><button class="button" type="submit">Save daily entry</button><span class="save-message" id="todayMessage" role="status"></span></div>
+    </form>
+    <aside class="module-card today-summary"><p class="eyebrow">BATCH AT A GLANCE</p><div class="today-stat"><span>Birds alive</span><strong id="todayLive">—</strong></div><div class="today-stat"><span>Mortality to date</span><strong id="todayMortality">—</strong></div><div class="today-stat"><span>Latest average weight</span><strong id="todayWeight">—</strong></div><div class="today-stat"><span>Feed today</span><strong id="todayFeed">—</strong></div></aside>
+  </div>
+</section>
+
+<section class="module-panel" role="tabpanel" data-panel="setup" hidden>
+  <div class="panel-heading"><div><p class="eyebrow">BATCH DETAILS</p><h2>Batch Setup</h2><p class="panel-hint">Set up the flock once. You can update these details later.</p></div></div>
+  <form class="module-card module-form" id="setupForm">
+    <div class="form-grid">
+      <label>Batch name<input name="name" maxlength="160" placeholder="e.g. House 1 · November" required></label>
+      <label>Farm name<input name="farm_name" maxlength="160"></label>
+      <label>Farmer name<input name="farmer_name" maxlength="160"></label>
+      <label>House / pen<input name="house_pen" maxlength="160"></label>
+      <label>Placement date<input type="date" name="placement_date" required></label>
+      <label>Chicks placed<input type="number" name="initial_birds" min="1" step="1" required></label>
+      <label>Chick cost per bird (UGX)<input type="number" name="chick_cost" min="0" step="1"></label>
+      <label>Opening chick weight (g)<input type="number" name="opening_weight_g" min="0" step="1" value="40"></label>
+      <label>House length (m)<input type="number" name="house_length_m" min="0" step="0.1"></label>
+      <label>House width (m)<input type="number" name="house_width_m" min="0" step="0.1"></label>
+      <label>Selling price per bird (UGX)<input type="number" name="selling_price" min="0" step="1"></label>
+      <label>Other revenue (UGX)<input type="number" name="other_revenue" min="0" step="1"></label>
+    </div>
+    <div class="form-actions"><button class="button" type="submit" id="setupSave">Save batch setup</button><span class="save-message" id="setupMessage" role="status"></span></div>
+  </form>
+</section>
+
+<section class="module-panel" role="tabpanel" data-panel="feed" hidden>
+  <div class="panel-heading"><div><p class="eyebrow">FEED PLAN</p><h2>Feed Program</h2><p class="panel-hint">Set the phases and feed price. Prices are used in the batch report.</p></div></div>
+  <div class="module-card table-card"><div class="table-scroll"><table class="module-table"><thead><tr><th>Feed type</th><th>Use</th><th>Start day</th><th>End day</th><th>Price / kg (UGX)</th></tr></thead><tbody id="feedProgramRows"></tbody></table></div><p class="save-message" id="feedMessage" role="status"></p></div>
+</section>
+
+<section class="module-panel" role="tabpanel" data-panel="daily" hidden>
+  <div class="panel-heading"><div><p class="eyebrow">FLOCK HISTORY</p><h2>Daily Record</h2><p class="panel-hint">Entries saved in Today appear here by date.</p></div></div>
+  <div class="module-card table-card"><div class="table-scroll"><table class="module-table"><thead><tr><th>Date</th><th>Age day</th><th>Feed (kg)</th><th>Water (L)</th><th>Mortality</th><th>Avg wt (g)</th><th>Birds alive</th></tr></thead><tbody id="dailyRows"></tbody></table></div></div>
+</section>
+
+<section class="module-panel" role="tabpanel" data-panel="medication" hidden>
+  <div class="panel-heading"><div><p class="eyebrow">FLOCK HEALTH</p><h2>Medication Log</h2><p class="panel-hint">Record medicines, vaccines and treatments given to this batch.</p></div></div>
+  <form class="module-card module-form compact-form" id="medicationForm"><div class="form-grid"><label>Date<input type="date" name="date" required></label><label>Medicine / vaccine<input name="item" maxlength="160" required></label><label>Dosage<input name="dosage" maxlength="120"></label><label>Route<input name="route" maxlength="80" placeholder="Water, feed, injection"></label><label>Cost (UGX)<input type="number" name="cost" min="0" step="1"></label><label>Reason / notes<input name="notes" maxlength="300"></label></div><button class="button" type="submit">Add treatment</button></form>
+  <div class="module-card table-card"><div class="table-scroll"><table class="module-table"><thead><tr><th>Date</th><th>Medicine / vaccine</th><th>Dosage</th><th>Route</th><th>Reason</th><th>Cost (UGX)</th></tr></thead><tbody id="medicationRows"></tbody></table></div></div>
+</section>
+
+<section class="module-panel" role="tabpanel" data-panel="costs" hidden>
+  <div class="panel-heading"><div><p class="eyebrow">EXPENSES</p><h2>Operational Costs</h2><p class="panel-hint">Track labour, charcoal, litter, transport and other expenses.</p></div></div>
+  <form class="module-card module-form compact-form" id="costForm"><div class="form-grid"><label>Date<input type="date" name="date" required></label><label>Category<select name="category"><option>Labour</option><option>Charcoal / heating</option><option>Litter</option><option>Transport</option><option>Utilities</option><option>Other</option></select></label><label>Description<input name="description" maxlength="160" required></label><label>Amount (UGX)<input type="number" name="amount" min="0" step="1" required></label></div><button class="button" type="submit">Add cost</button></form>
+  <div class="module-card table-card"><div class="table-scroll"><table class="module-table"><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount (UGX)</th></tr></thead><tbody id="costRows"></tbody></table></div></div>
+</section>
+
+<section class="module-panel" role="tabpanel" data-panel="sales" hidden>
+  <div class="panel-heading"><div><p class="eyebrow">REVENUE</p><h2>Sales</h2><p class="panel-hint">Record each sale or partial offtake.</p></div></div>
+  <form class="module-card module-form compact-form" id="salesForm"><div class="form-grid"><label>Date<input type="date" name="date" required></label><label>Birds sold<input type="number" name="birds_sold" min="0" step="1" required></label><label>Price per bird (UGX)<input type="number" name="price_per_bird" min="0" step="1" required></label><label>Other revenue (UGX)<input type="number" name="other_revenue" min="0" step="1"></label><label>Notes<input name="notes" maxlength="300"></label></div><button class="button" type="submit">Add sale</button></form>
+  <div class="module-card table-card"><div class="table-scroll"><table class="module-table"><thead><tr><th>Date</th><th>Birds sold</th><th>Price / bird</th><th>Other revenue</th><th>Total revenue (UGX)</th></tr></thead><tbody id="salesRows"></tbody></table></div></div>
+</section>
+
+<section class="module-panel" role="tabpanel" data-panel="report" hidden>
+  <div class="panel-heading"><div><p class="eyebrow">PERFORMANCE</p><h2>Batch Report</h2><p class="panel-hint">A running view of flock numbers, costs and recorded revenue.</p></div></div>
+  <div class="report-grid" id="reportGrid"></div>
+  <div class="module-card report-note" id="reportNote"></div>
+</section>
+
+<section class="module-empty" id="noBatchState" hidden><div class="empty-mark">🐔</div><h2>Set up your first broiler batch</h2><p>Start in Batch Setup. Your flock and production records will be saved in this browser.</p><button class="button" type="button" data-go-tab="setup">Open Batch Setup</button></section>
+<script type="module" src="/static/js/broiler-workspace.js"></script>
+{% endblock %}

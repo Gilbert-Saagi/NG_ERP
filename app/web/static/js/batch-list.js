@@ -52,6 +52,16 @@ function renderCard(batch) {
   const card = document.createElement("article");
   card.className = `batch-card ${batch.batch_type || "broiler"}`;
   card.dataset.type = batch.batch_type || "broiler";
+  if (batch.batch_type === "broiler") {
+    card.tabIndex = 0;
+    card.setAttribute("role", "link");
+    card.setAttribute("aria-label", `Open broiler batch ${batch.name || "Unnamed flock"}`);
+    const open = () => location.assign(`/broilers?batch=${encodeURIComponent(batch.id)}`);
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); }
+    });
+  }
 
   addText(card, "span", type.icon, "batch-type-icon");
   const content = document.createElement("div");

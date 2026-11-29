@@ -14,6 +14,11 @@ def home(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(request, "home.html", {})
 
 
+@router.get("/broilers", response_class=HTMLResponse)
+def broilers(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(request, "broilers.html", {})
+
+
 @router.get("/sw.js")
 def service_worker() -> FileResponse:
     return FileResponse(ROOT / "static" / "sw.js", media_type="text/javascript",

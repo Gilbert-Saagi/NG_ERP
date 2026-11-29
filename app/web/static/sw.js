@@ -1,7 +1,8 @@
-const CACHE = "b-records-shell-v2-4";
-const SHELL = ["/", "/static/offline.html", "/static/css/app.css", "/static/js/app.js",
-  "/static/js/db.js", "/static/js/sync.js", "/static/js/batch-list.js",
-  "/static/manifest.webmanifest", "/static/icons/icon.svg", "/static/icons/saagi-logo.svg"];
+const CACHE = "b-records-shell-v2-5";
+const SHELL = ["/", "/broilers", "/static/offline.html", "/static/css/app.css", "/static/css/broiler.css",
+  "/static/js/app.js", "/static/js/db.js", "/static/js/sync.js", "/static/js/batch-list.js",
+  "/static/js/broiler-workspace.js", "/static/manifest.webmanifest", "/static/icons/icon.svg",
+  "/static/icons/saagi-logo.svg"];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -12,7 +13,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
   if (event.request.mode === "navigate") {
-    event.respondWith(fetch(event.request).catch(() => url.pathname === "/" ? caches.match("/") : caches.match("/static/offline.html")));
+    event.respondWith(fetch(event.request).catch(async () => (await caches.match(url.pathname)) || caches.match("/static/offline.html")));
     return;
   }
   event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request).then((response) => {

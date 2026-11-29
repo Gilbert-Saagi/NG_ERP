@@ -49,7 +49,7 @@ h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.035em; font-weight: 650; }
 .local-label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: .75rem; }
 .local-label .status-dot { width: 6px; height: 6px; }
 .system-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.system-card { min-width: 0; min-height: 124px; display: flex; align-items: center; gap: 14px; padding: 18px; text-align: left; border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); background: var(--surface); cursor: pointer; transition: border-color .17s ease, transform .17s ease, background .17s ease; }
+.system-card { min-width: 0; min-height: 124px; display: flex; align-items: center; gap: 14px; padding: 18px; text-align: left; text-decoration: none; border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); background: var(--surface); cursor: pointer; transition: border-color .17s ease, transform .17s ease, background .17s ease; }
 .system-card:hover { transform: translateY(-2px); border-color: #718677; background: var(--surface-raised); }
 .system-icon { width: 46px; height: 46px; display: grid; flex: 0 0 46px; place-items: center; border-radius: 14px; background: #ffffff0b; font-size: 1.4rem; }
 .system-copy { min-width: 0; display: grid; gap: 5px; }
@@ -64,6 +64,8 @@ h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.035em; font-weight: 650; }
 .filter-button.active { color: var(--accent-ink); background: var(--accent); font-weight: 700; }
 .batch-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .batch-card { display: flex; align-items: center; gap: 15px; min-width: 0; padding: 17px 18px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+.batch-card.broiler { cursor: pointer; }
+.batch-card.broiler:hover { border-color: #718677; background: var(--surface-raised); }
 .batch-type-icon { display: grid; place-items: center; width: 43px; height: 43px; flex: 0 0 43px; border-radius: 13px; background: #ffffff0b; font-size: 1.2rem; }
 .batch-content { min-width: 0; flex: 1; }
 .batch-topline { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 5px; }
