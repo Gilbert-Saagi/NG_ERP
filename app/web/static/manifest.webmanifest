@@ -1,7 +1,7 @@
 {
-  "name": "B-records",
-  "short_name": "B-records",
-  "description": "Flock management for broilers, layers and breeders by Boono Innovz Team",
+  "name": "SAAGI Poultry Management",
+  "short_name": "SAAGI",
+  "description": "Poultry flock management for broilers, layers and breeders",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

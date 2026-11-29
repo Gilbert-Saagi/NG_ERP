@@ -1,7 +1,7 @@
-const CACHE = "b-records-shell-v2-2";
+const CACHE = "b-records-shell-v2-3";
 const SHELL = ["/", "/static/offline.html", "/static/css/app.css", "/static/js/app.js",
   "/static/js/db.js", "/static/js/sync.js", "/static/js/batch-list.js",
-  "/static/manifest.webmanifest", "/static/icons/icon.svg"];
+  "/static/manifest.webmanifest", "/static/icons/icon.svg", "/static/icons/saagi-logo.svg"];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });

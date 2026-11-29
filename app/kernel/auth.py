@@ -145,7 +145,7 @@ def _send_reset_email(email: str, url: str) -> None:
             print(f"Password reset link for {email}: {url}")
         return
     message = EmailMessage()
-    message["Subject"] = "Reset your B-records password"
+    message["Subject"] = "Reset your SAAGI password"
     message["From"] = settings.smtp_from
     message["To"] = email
     message.set_content(f"Use this link within 30 minutes to reset your password:\n\n{url}\n")

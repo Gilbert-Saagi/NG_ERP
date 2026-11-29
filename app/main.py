@@ -13,7 +13,7 @@ from app.web.views import ROOT
 from app.web.views import router as web_router
 
 settings = get_settings()
-app = FastAPI(title="B-records", version="2.0.0", docs_url="/api/docs")
+app = FastAPI(title="SAAGI Poultry Management", version="2.0.0", docs_url="/api/docs")
 
 if settings.secure_cookies:
     app.add_middleware(HTTPSRedirectMiddleware)

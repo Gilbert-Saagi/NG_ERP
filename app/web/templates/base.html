@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1d2a28">
-  <meta name="description" content="B-records flock management for broilers, layers and breeders by Boono Innovz Team.">
+  <meta name="description" content="SAAGI poultry flock management for broilers, layers and breeders.">
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/icons/saagi-logo.svg" as="image" type="image/svg+xml">
   <link rel="stylesheet" href="/static/css/app.css">
-  <title>{% block title %}B-records{% endblock %}</title>
+  <title>{% block title %}SAAGI{% endblock %}</title>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/" aria-label="B-records home"><span class="brand-mark">B</span><span class="brand-copy"><strong>B-records</strong><small>Boono Innovz Team</small></span></a>
+    <a class="brand" href="/" aria-label="SAAGI home"><img class="brand-logo" src="/static/icons/saagi-logo.svg" alt="SAAGI"></a>
     <span class="workspace-badge"><span class="status-dot"></span> Local workspace</span>
   </header>
   <main class="page">{% block content %}{% endblock %}</main>
-  <footer class="footer">B-records <span>&nbsp;by&nbsp;</span> <strong>Boono Innovz Team</strong></footer>
   <script type="module" src="/static/js/app.js"></script>
 </body>
 </html>

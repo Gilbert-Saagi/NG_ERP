@@ -1,6 +1,6 @@
-# B-records
+# SAAGI Poultry Management
 
-B-records by **Boono Innovz Team** is a minimal poultry flock register for broilers, layers, and breeders. The current workspace uses a dark green theme and saves flock setup records in the browser on the current device. Sign-in and cloud sync are intentionally paused while the production workflows are being rebuilt from `legacy/reference/B-records.html`.
+SAAGI is a minimal poultry flock register for broilers, layers, and breeders. The current workspace uses a dark green theme and saves flock setup records in the browser on the current device. Sign-in and cloud sync are intentionally paused while the production workflows are being rebuilt from `legacy/reference/B-records.html`.
 
 ## Current flock register
 
