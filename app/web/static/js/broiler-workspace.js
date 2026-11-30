@@ -350,8 +350,16 @@ async function saveSetup(event) {
 function bindToday() {
   const form = document.querySelector("#todayForm");
   const date = form.elements.date;
+  const feed = form.elements.feed_kg;
+  const water = form.elements.water_l;
   date.id = "todayDate";
   fillTodayEntry();
+  feed.addEventListener("input", () => {
+    const feedKg = Number(feed.value);
+    water.value = feed.value === "" || !Number.isFinite(feedKg)
+      ? ""
+      : String(Number((feedKg * 2).toFixed(2)));
+  });
   date.addEventListener("change", () => {
     fillTodayEntry(date.value);
     renderTodaySummary();
