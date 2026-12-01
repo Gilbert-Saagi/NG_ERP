@@ -33,7 +33,7 @@ function deriveUnits() {
 }
 function status(label) { document.querySelectorAll("[data-sync-label]").forEach((n)=>n.textContent=label); }
 async function req(url, options={}) {
-  const controller=new AbortController(), timeout=window.setTimeout(()=>controller.abort(),30000);
+  const controller=new AbortController(), timeout=window.setTimeout(()=>controller.abort(),15000);
   try {
     const r=await fetch(url,{cache:"no-store",...options,signal:controller.signal});
     const j=await r.json().catch(()=>({}));
@@ -69,6 +69,11 @@ async function syncWorkspace() {
 async function initialize() {
   const cached=await getLocalMeta("farm_id");
   records=cached?await localRecords(cached):[]; deriveUnits();
+  if(cached) {
+    farmId=cached; farmName=await getLocalMeta("farm_name")||"My farm"; role=await getLocalMeta("farm_role")||"owner";
+    user={id:await getLocalMeta("user_id"),display_name:await getLocalMeta("user_name")||"Farm member"};
+    status(navigator.onLine?"Connecting":"Offline"); renderHome();
+  }
   try {
     const session=await req("/api/v1/auth/session");
     if(!session.authenticated) { location.replace("/sign-in?next=%2Fsuccessor"); return; }
