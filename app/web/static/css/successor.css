@@ -150,6 +150,7 @@ h3 { margin-bottom: 5px; font-size: 15px; font-weight: 620; }
 .today-entry { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(220px, .7fr); gap: 26px; }
 .entry-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; align-content: start; }
 .field { display: grid; gap: 6px; }
+.field[hidden] { display: none; }
 .field label { color: var(--muted); font-size: 10px; }
 .field input, .field select, .field textarea { width: 100%; min-height: 41px; padding: 0 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); font-size: 12px; }
 .field textarea { min-height: 70px; padding-top: 10px; resize: vertical; }
