@@ -9,6 +9,7 @@ from app.core.db import engine
 from app.kernel.auth import router as auth_router
 from app.kernel.farms import router as farms_router
 from app.kernel.sync import router as sync_router
+from app.kernel.workspace import router as workspace_router
 from app.web.views import ROOT
 from app.web.views import router as web_router
 
@@ -21,6 +22,7 @@ if settings.secure_cookies:
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(farms_router, prefix="/api/v1")
 app.include_router(sync_router, prefix="/api/v1")
+app.include_router(workspace_router, prefix="/api/v1")
 app.include_router(web_router)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 

@@ -19,6 +19,32 @@ def classic_home(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(request, "home.html", {})
 
 
+@router.get("/sign-in", response_class=HTMLResponse)
+def sign_in(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(request, "auth.html", {
+        "mode": "login", "token": "", "invite_code": request.query_params.get("invite", ""),
+    })
+
+
+@router.get("/register", response_class=HTMLResponse)
+def register(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(request, "auth.html", {
+        "mode": "register", "token": "", "invite_code": request.query_params.get("invite", ""),
+    })
+
+
+@router.get("/forgot-password", response_class=HTMLResponse)
+def forgot_password(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(request, "auth.html", {"mode": "forgot", "token": "", "invite_code": ""})
+
+
+@router.get("/reset-password", response_class=HTMLResponse)
+def reset_password(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(request, "auth.html", {
+        "mode": "reset", "token": request.query_params.get("token", ""), "invite_code": "",
+    })
+
+
 @router.get("/broilers", response_class=HTMLResponse)
 def broilers(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(request, "broilers.html", {})

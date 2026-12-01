@@ -1,32 +1,34 @@
-# SAAGI Poultry Management
+# SAAGI Farm Records
 
-SAAGI is a minimal poultry flock register for broilers, layers, and breeders. The current workspace uses a dark green theme and saves flock setup records in the browser on the current device. Sign-in and cloud sync are intentionally paused while the production workflows are being rebuilt from `legacy/reference/B-records.html`.
+SAAGI is an offline-capable farm records workspace for broilers, layers, breeders, pigs, and goats.
 
-## Current flock register
+## Shared farm records
 
-- Filter the register by broiler, layer, or breeder.
-- Create a flock with its type, name, placement date, starting bird count, and house or pen.
-- See the active flock and starting bird totals at a glance.
-- Records stay in this browser’s IndexedDB. They are not yet synced to Neon or shared between devices.
-- Open a broiler batch to use Today, Batch Setup, Feed Program, Daily Record, Medication Log, Operational Costs, Sales, and Batch Report.
+- The workspace at `/` saves raw unit, daily, event, and ledger records to IndexedDB first, then syncs them to PostgreSQL.
+- Changes made by another farm member are fetched when the app opens, when it returns to the foreground, and every 20 seconds while it is open.
+- Every shared record stores the last editor and update time for debugging.
+- The first farm member creates an account at `/register`. From Home, choose **Share farm** to create a one-use invitation link that expires after seven days. A new or existing user can create an account or sign in from that link to join the same farm.
+- Invitees receive the worker role. Workers can enter daily and health/event records; they cannot edit unit setup or view money records.
+- `/classic` retains the previous device-local flock register.
 
 ## Run locally
 
-Use Python 3.12. Install the project with `pip install .`, configure `DATABASE_URL` for PostgreSQL, and start the app:
+Use Python 3.12, configure `DATABASE_URL` for PostgreSQL, and run the migrations before starting the app:
 
-```powershell
+~~~powershell
+pip install .
 alembic upgrade head
 uvicorn app.main:app --reload
-```
+~~~
 
-Open <http://localhost:8000>. PostgreSQL remains available for the backend and later account/sync work. Docker Compose is also provided for a local PostgreSQL instance.
+Open <http://localhost:8000>. The first migration creates the account and farm tables; later migrations create shared record storage.
 
 ## Deployment
 
-The deployed architecture uses Render for the FastAPI service, Neon for PostgreSQL, and Vercel as a same-origin proxy. The Vercel project imports this repository at its root with the **Other** framework preset. `vercel.json` forwards all paths to the Render web service. Keep database credentials and `SECRET_KEY` in Render only.
+The hosted architecture uses Render for the FastAPI service, PostgreSQL for shared records, and Vercel as a same-origin proxy. Configure `DATABASE_URL`, `SECRET_KEY`, and `PUBLIC_ORIGIN` in Render. The Render start command applies migrations before starting Uvicorn.
 
-The Render start command applies Alembic migrations before starting Uvicorn. `/api/health` checks the database connection.
+The Render service currently uses the free plan and sleeps after inactivity. The first request after sleep waits for the service to wake; an always-on plan avoids that delay.
 
-## Reference system
+## Reference
 
-`legacy/reference/B-records.html` is retained as a reference for the older offline broiler and layer workflows. Broiler entries currently save locally; the layer and breeder workspaces and their production records remain to be migrated.
+`legacy/reference/B-records.html` is retained as the source for the original broiler and layer calculations. Formula parity is being migrated in later implementation phases.

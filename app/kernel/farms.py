@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -8,8 +8,8 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.db import get_db
-from app.core.models import Farm, FarmMember, User, UserSession
-from app.core.security import expiry, token_digest
+from app.core.models import Farm, FarmInvite, FarmMember, User, UserSession
+from app.core.security import expiry, new_token, token_digest
 from app.kernel.auth import COOKIE_NAME, _check_csrf
 
 router = APIRouter(prefix="/farms")
@@ -78,3 +78,21 @@ def list_members(farm_id: UUID, request: Request, response: Response,
                       .where(FarmMember.farm_id == farm_id)).all()
     return {"items": [{"id": str(row.id), "display_name": row.display_name, "email": row.email,
                        "phone": row.phone, "role": row.role} for row in rows]}
+
+
+@router.post("/{farm_id}/invite")
+def create_invite(farm_id: UUID, request: Request, response: Response,
+                  db: Session = Depends(get_db)) -> dict[str, str]:
+    user, session = current_user(request, response, db)
+    _check_csrf(request, session)
+    member = db.scalar(select(FarmMember).where(
+        FarmMember.farm_id == farm_id, FarmMember.user_id == user.id))
+    if not member or member.role not in {"owner", "manager"}:
+        raise HTTPException(404, "Farm not found.")
+    raw, digest = new_token()
+    expires_at = datetime.now(UTC) + timedelta(days=7)
+    db.add(FarmInvite(token_hash=digest, farm_id=farm_id, role="worker",
+                      created_by=user.id, expires_at=expires_at))
+    db.commit()
+    invite_url = f"{get_settings().public_origin.rstrip('/')}/register?invite={raw}"
+    return {"invite_url": invite_url, "expires_at": expires_at.isoformat()}

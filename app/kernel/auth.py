@@ -11,7 +11,7 @@ from sqlalchemy.sql import Select
 
 from app.core.config import get_settings
 from app.core.db import get_db
-from app.core.models import Farm, FarmMember, PasswordReset, User, UserSession
+from app.core.models import Farm, FarmInvite, FarmMember, PasswordReset, User, UserSession
 from app.core.security import expiry, hash_password, new_token, token_digest, verify_password
 
 router = APIRouter(prefix="/auth")
@@ -25,6 +25,7 @@ class RegisterInput(BaseModel):
     phone: str | None = Field(default=None, min_length=7, max_length=32)
     password: str = Field(min_length=10, max_length=256)
     farm_name: str = Field(min_length=1, max_length=160)
+    invite_code: str | None = Field(default=None, max_length=200)
 
     @field_validator("display_name", "farm_name")
     @classmethod
@@ -44,6 +45,7 @@ class RegisterInput(BaseModel):
 class LoginInput(BaseModel):
     identity: str = Field(min_length=3, max_length=320)
     password: str = Field(min_length=1, max_length=256)
+    invite_code: str | None = Field(default=None, max_length=200)
 
 
 class ResetRequest(BaseModel):
@@ -80,15 +82,28 @@ def register(payload: RegisterInput, request: Request, response: Response,
         raise HTTPException(409, "An account with that email already exists.")
     if phone and db.scalar(select(User.id).where(User.phone == phone)):
         raise HTTPException(409, "An account with that phone number already exists.")
+    invite = None
+    if payload.invite_code:
+        invite = db.get(FarmInvite, token_digest(payload.invite_code.strip()))
+        if not invite or invite.used_at or invite.expires_at <= datetime.now(UTC):
+            raise HTTPException(400, "This farm invitation is invalid or has expired.")
     user = User(display_name=payload.display_name.strip(), email=email, phone=phone,
                 password_hash=hash_password(payload.password))
-    farm = Farm(name=payload.farm_name.strip())
-    db.add_all([user, farm])
+    db.add(user)
     db.flush()
-    db.add(FarmMember(farm_id=farm.id, user_id=user.id, role="owner"))
+    if invite:
+        farm_id = invite.farm_id
+        db.add(FarmMember(farm_id=farm_id, user_id=user.id, role=invite.role))
+        invite.used_at = datetime.now(UTC)
+    else:
+        farm = Farm(name=payload.farm_name.strip())
+        db.add(farm)
+        db.flush()
+        farm_id = farm.id
+        db.add(FarmMember(farm_id=farm.id, user_id=user.id, role="owner"))
     csrf = _set_session(db, user, response)
     db.commit()
-    return {"ok": True, "csrf_token": csrf, "user_id": str(user.id), "farm_id": str(farm.id)}
+    return {"ok": True, "csrf_token": csrf, "user_id": str(user.id), "farm_id": str(farm_id)}
 
 
 @router.post("/login")
@@ -98,9 +113,21 @@ def login(payload: LoginInput, request: Request, response: Response,
     user = db.scalar(_identity_query(payload.identity))
     if not user or not user.is_active or not verify_password(user.password_hash, payload.password):
         raise HTTPException(401, "The email/phone or password is incorrect.")
+    joined_farm_id = None
+    if payload.invite_code:
+        invite = db.get(FarmInvite, token_digest(payload.invite_code.strip()))
+        if not invite or invite.used_at or invite.expires_at <= datetime.now(UTC):
+            raise HTTPException(400, "This farm invitation is invalid or has expired.")
+        membership = db.scalar(select(FarmMember).where(
+            FarmMember.farm_id == invite.farm_id, FarmMember.user_id == user.id))
+        if not membership:
+            db.add(FarmMember(farm_id=invite.farm_id, user_id=user.id, role=invite.role))
+        invite.used_at = datetime.now(UTC)
+        joined_farm_id = invite.farm_id
     csrf = _set_session(db, user, response)
     db.commit()
-    return {"ok": True, "csrf_token": csrf, "user_id": str(user.id)}
+    return {"ok": True, "csrf_token": csrf, "user_id": str(user.id),
+            "farm_id": str(joined_farm_id) if joined_farm_id else ""}
 
 
 @router.post("/logout")

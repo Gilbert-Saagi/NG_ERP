@@ -56,6 +56,18 @@ class FarmMember(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class FarmInvite(Base):
+    __tablename__ = "farm_invites"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    farm_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("farms.id", ondelete="CASCADE"), index=True)
+    role: Mapped[str] = mapped_column(String(16), default="worker", nullable=False)
+    created_by: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("users.id"))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class UserSession(Base):
     __tablename__ = "user_sessions"
 
@@ -98,6 +110,19 @@ class Batch(Base):
     updated_by: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True), ForeignKey("users.id"))
     version: Mapped[int] = mapped_column(default=1, nullable=False)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class WorkspaceRecord(Base):
+    """Shared raw unit records; derived metrics stay in the client engines."""
+    __tablename__ = "workspace_records"
+
+    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid7)
+    farm_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("farms.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    updated_by: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
 
 class BatchAccess(Base):

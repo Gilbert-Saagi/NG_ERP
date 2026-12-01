@@ -20,12 +20,12 @@
         <button class="nav-item" data-page="money"><span class="nav-glyph">↗</span>Money</button>
         <button class="nav-item" data-page="reports"><span class="nav-glyph">▤</span>Reports</button>
       </nav>
-      <div class="rail-bottom"><span class="sync-dot"></span><span>On this device</span><button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle colour theme">◐</button></div>
+      <div class="rail-bottom"><span class="sync-dot" data-sync-dot></span><span data-sync-label>Connecting</span><span id="accountName"></span><button data-logout class="signout-button" type="button">Sign out</button><button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle colour theme">◐</button></div>
     </aside>
 
     <main class="main-area">
-      <header class="mobile-header"><a class="wordmark" href="#home"><span class="brand-mark">S</span><span>SAAGI</span></a><button id="mobileThemeToggle" class="theme-toggle" type="button" aria-label="Toggle colour theme">◐</button></header>
-      <div id="view" class="view" aria-live="polite"></div>
+      <header class="mobile-header"><a class="wordmark" href="#home"><span class="brand-mark">S</span><span>SAAGI</span></a><span class="mobile-sync"><i class="sync-dot" data-sync-dot></i><span data-sync-label>Connecting</span></span><button data-logout class="signout-button" type="button">Sign out</button><button id="mobileThemeToggle" class="theme-toggle" type="button" aria-label="Toggle colour theme">◐</button></header>
+  <div id="view" class="view" aria-live="polite"><p class="empty-inline">Opening shared farm…</p></div>
     </main>
   </div>
 
