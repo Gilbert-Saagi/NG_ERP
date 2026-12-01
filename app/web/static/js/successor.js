@@ -32,7 +32,18 @@ function deriveUnits() {
   });
 }
 function status(label) { document.querySelectorAll("[data-sync-label]").forEach((n)=>n.textContent=label); }
-async function req(url, options={}) { const r=await fetch(url,{cache:"no-store",...options}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.detail||"Could not reach the shared farm."); return j; }
+async function req(url, options={}) {
+  const controller=new AbortController(), timeout=window.setTimeout(()=>controller.abort(),30000);
+  try {
+    const r=await fetch(url,{cache:"no-store",...options,signal:controller.signal});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(j.detail||"Could not reach the shared farm.");
+    return j;
+  } catch(e) {
+    if(e.name==="AbortError") throw new Error("The shared farm service is taking too long to respond.");
+    throw e;
+  } finally { window.clearTimeout(timeout); }
+}
 async function saveItem(kind,payload,id=idNew()) {
   const row={id,farm_id:farmId,kind,payload,deleted:false,updated_by:user?.id||null,updated_by_name:user?.display_name||"Farm member",updated_at:new Date().toISOString()};
   await saveRecordLocal(row); records=[...records.filter((x)=>x.id!==id),row]; deriveUnits(); void syncWorkspace(); return row;
@@ -72,7 +83,7 @@ async function initialize() {
     deriveUnits(); status((await pendingRecords(farmId)).length?"Waiting to sync":"Synced");
     if(role==="worker") document.querySelectorAll('[data-page="money"]').forEach((n)=>n.hidden=true);
   } catch(e) {
-    if(!cached) { view.innerHTML='<p class="empty-inline">Could not open the shared farm. <a href="/sign-in?next=%2Fsuccessor">Sign in</a> when connected.</p>'; return; }
+    if(!cached) { view.innerHTML='<section class="load-error"><p class="eyebrow">CONNECTION INTERRUPTED</p><h1>Could not open the shared farm.</h1><p class="subhead">'+esc(e.message||"Check your internet connection and try again.")+' If this is your first visit, sign in once the connection is back.</p><div class="load-actions"><button class="primary-button" type="button" data-retry-load>Try again</button><a class="text-button" href="/sign-in?next=%2Fsuccessor">Go to sign in</a></div></section>'; return; }
     farmId=cached; farmName=await getLocalMeta("farm_name")||"My farm"; role=await getLocalMeta("farm_role")||"owner";
     user={id:await getLocalMeta("user_id"),display_name:await getLocalMeta("user_name")||"Farm member"}; status(navigator.onLine?"Waiting to sync":"Offline");
   }
@@ -121,6 +132,7 @@ function newUnitSheet(speciesId) { const s=species[speciesId]; openSheet("New "+
 async function shareSheet() { openSheet("Invite a farm member",'<p class="subhead">Create a one-time link. It expires in 7 days and gives worker access.</p><button class="primary-button" id="createInvite">Create invite link</button><p id="inviteMessage" class="form-message"></p>'); }
 document.addEventListener("click",async(e)=>{
   const t=e.target.closest("button,[data-open-species],[data-open-unit]"); if(!t)return;
+  if(t.matches("[data-retry-load]")){t.disabled=true;t.textContent="Reconnecting…";return initialize();}
   if(t.matches("[data-close-sheet]"))return closeSheet();
   if(t.dataset.selectSpecies){const id=t.dataset.selectSpecies;closeSheet();return showPage("species",id);}
   if(t.dataset.page){ if(t.dataset.page==="add")return addSheet(); return showPage(t.dataset.page); }
