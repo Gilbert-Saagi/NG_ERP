@@ -11,7 +11,7 @@ router = APIRouter()
 
 @router.get("/", response_class=HTMLResponse)
 def home(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(request, "home.html", {})
+    return templates.TemplateResponse(request, "successor.html", {})
 
 
 @router.get("/classic", response_class=HTMLResponse)
