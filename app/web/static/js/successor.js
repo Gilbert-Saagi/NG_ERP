@@ -58,7 +58,7 @@ async function initialize() {
   records=cached?await localRecords(cached):[]; deriveUnits();
   try {
     const session=await req("/api/v1/auth/session");
-    if(!session.authenticated) { location.replace("/sign-in"); return; }
+    if(!session.authenticated) { location.replace("/sign-in?next=%2Fsuccessor"); return; }
     user=session.user; csrfToken=session.csrf_token;
     const farms=(await req("/api/v1/farms")).items||[];
     const requestedFarm=new URLSearchParams(location.search).get("farm_id");
@@ -70,7 +70,7 @@ async function initialize() {
     deriveUnits(); status((await pendingRecords(farmId)).length?"Waiting to sync":"Synced");
     if(role==="worker") document.querySelectorAll('[data-page="money"]').forEach((n)=>n.hidden=true);
   } catch(e) {
-    if(!cached) { view.innerHTML='<p class="empty-inline">Could not open the shared farm. <a href="/sign-in">Sign in</a> when connected.</p>'; return; }
+    if(!cached) { view.innerHTML='<p class="empty-inline">Could not open the shared farm. <a href="/sign-in?next=%2Fsuccessor">Sign in</a> when connected.</p>'; return; }
     farmId=cached; farmName=await getLocalMeta("farm_name")||"My farm"; role=await getLocalMeta("farm_role")||"owner";
     user={id:await getLocalMeta("user_id"),display_name:await getLocalMeta("user_name")||"Farm member"}; status(navigator.onLine?"Waiting to sync":"Offline");
   }

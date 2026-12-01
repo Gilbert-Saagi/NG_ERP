@@ -94,5 +94,5 @@ def create_invite(farm_id: UUID, request: Request, response: Response,
     db.add(FarmInvite(token_hash=digest, farm_id=farm_id, role="worker",
                       created_by=user.id, expires_at=expires_at))
     db.commit()
-    invite_url = f"{get_settings().public_origin.rstrip('/')}/register?invite={raw}"
+    invite_url = f"{get_settings().public_origin.rstrip('/')}/register?invite={raw}&next=%2Fsuccessor"
     return {"invite_url": invite_url, "expires_at": expires_at.isoformat()}

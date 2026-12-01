@@ -11,7 +11,7 @@ router = APIRouter()
 
 @router.get("/", response_class=HTMLResponse)
 def home(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(request, "successor.html", {})
+    return templates.TemplateResponse(request, "home.html", {})
 
 
 @router.get("/classic", response_class=HTMLResponse)
@@ -19,10 +19,16 @@ def classic_home(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(request, "home.html", {})
 
 
+@router.get("/successor", response_class=HTMLResponse)
+def successor(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(request, "successor.html", {})
+
+
 @router.get("/sign-in", response_class=HTMLResponse)
 def sign_in(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(request, "auth.html", {
         "mode": "login", "token": "", "invite_code": request.query_params.get("invite", ""),
+        "next_url": request.query_params.get("next", "/"),
     })
 
 
@@ -30,6 +36,7 @@ def sign_in(request: Request) -> HTMLResponse:
 def register(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(request, "auth.html", {
         "mode": "register", "token": "", "invite_code": request.query_params.get("invite", ""),
+        "next_url": request.query_params.get("next", "/successor"),
     })
 
 

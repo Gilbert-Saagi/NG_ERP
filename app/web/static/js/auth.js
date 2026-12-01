@@ -32,8 +32,11 @@ if (form) {
         return;
       }
       const params = new URLSearchParams(location.search);
-      const next = result.farm_id ? "/?farm_id=" + encodeURIComponent(result.farm_id) : params.get("next") || "/";
-      location.assign(next.startsWith("/") && !next.startsWith("//") ? next : "/");
+      const requested = params.get("next") || "/";
+      const destination = new URL(requested, location.origin);
+      if (destination.origin !== location.origin) destination.href = new URL("/", location.origin).href;
+      if (result.farm_id) destination.searchParams.set("farm_id", result.farm_id);
+      location.assign(destination.pathname + destination.search + destination.hash);
     } catch (error) {
       message.textContent = error.message || "Could not connect. Please try again.";
       button.disabled = false;

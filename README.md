@@ -4,12 +4,12 @@ SAAGI is an offline-capable farm records workspace for broilers, layers, breeder
 
 ## Shared farm records
 
-- The workspace at `/` saves raw unit, daily, event, and ledger records to IndexedDB first, then syncs them to PostgreSQL.
+- The additive successor at `/successor` saves raw unit, daily, event, and ledger records to IndexedDB first, then syncs them to PostgreSQL. The existing app remains at `/` (also `/classic`).
 - Changes made by another farm member are fetched when the app opens, when it returns to the foreground, and every 20 seconds while it is open.
 - Every shared record stores the last editor and update time for debugging.
 - The first farm member creates an account at `/register`. From Home, choose **Share farm** to create a one-use invitation link that expires after seven days. A new or existing user can create an account or sign in from that link to join the same farm.
 - Invitees receive the worker role. Workers can enter daily and health/event records; they cannot edit unit setup or view money records.
-- `/classic` retains the previous device-local flock register.
+- The existing `/broilers` workflows remain available alongside the new workspace.
 
 ## Run locally
 

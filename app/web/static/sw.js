@@ -1,5 +1,5 @@
-const CACHE = "saagi-successor-shell-v2";
-const SHELL = ["/", "/broilers", "/sign-in", "/register", "/static/offline.html", "/static/css/app.css", "/static/css/broiler.css",
+const CACHE = "saagi-successor-shell-v3";
+const SHELL = ["/", "/classic", "/broilers", "/successor", "/sign-in", "/register", "/static/offline.html", "/static/css/app.css", "/static/css/broiler.css",
   "/static/css/successor.css", "/static/js/successor.js",
   "/static/js/successor-store.js", "/static/js/auth.js",
   "/static/js/app.js", "/static/js/db.js", "/static/js/sync.js", "/static/js/batch-list.js",
