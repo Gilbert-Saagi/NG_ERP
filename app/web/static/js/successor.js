@@ -172,6 +172,5 @@ try{const saved=localStorage.getItem("saagi-theme");if(saved==="light"||saved===
 sheetRoot.addEventListener("click",(e)=>{if(e.target.matches(".sheet-scrim"))closeSheet();});
 window.addEventListener("online",()=>void syncWorkspace()); window.addEventListener("offline",()=>status("Offline")); document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")void syncWorkspace();});
 document.querySelectorAll("[data-logout]").forEach((button)=>button.addEventListener("click",async()=>{try{await fetch("/api/v1/auth/logout",{method:"POST",headers:{"X-CSRF-Token":csrfToken}});}catch{}location.assign("/sign-in");}));
-function renderCurrent(){if(page.kind==="home")renderHome();else if(page.kind==="species")renderSpecies(page.value);else if(page.kind==="unit")renderUnit(page.value);else renderGlobal(page.kind);}
 if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
 initialize().then(()=>{const name=document.querySelector("#accountName");if(name)name.textContent=user?.display_name||"Farm member";if(farmId&&csrfToken)void syncWorkspace();}).catch((e)=>{view.innerHTML="<p class=\"empty-inline\">"+esc(e.message)+"</p>";});
