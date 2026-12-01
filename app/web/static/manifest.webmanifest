@@ -1,11 +1,11 @@
 {
-  "name": "SAAGI Poultry Management",
+  "name": "SAAGI Farm Records",
   "short_name": "SAAGI",
-  "description": "Poultry flock management for broilers, layers and breeders",
+  "description": "Offline farm records for poultry, pigs and goats",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#1d2a28",
-  "theme_color": "#1d2a28",
+  "background_color": "#f7f7f2",
+  "theme_color": "#f7f7f2",
   "icons": [{"src": "/static/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
 }
