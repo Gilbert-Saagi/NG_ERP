@@ -115,9 +115,13 @@ function icon(id) { return '<span class="species-symbol species-'+id+'" aria-hid
 function homeDate() {
   return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Nairobi" }).format(new Date()).toUpperCase();
 }
+function homeGreeting() {
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Africa/Nairobi" }).format(new Date()));
+  return hour >= 5 && hour < 12 ? "Good morning" : hour < 17 && hour >= 12 ? "Good afternoon" : "Good evening";
+}
 function renderHome() {
   activateNav("home");
-  view.innerHTML='<div class="page-top"><div><p class="eyebrow">'+homeDate()+'</p><h1>Good morning.</h1><p class="subhead">Your farm at a glance.</p></div><div class="home-actions">'+(role!=="worker"?'<button class="secondary-button" data-share-farm>Share farm</button>':"")+'<button class="primary-button" data-open-add>＋ Add record</button></div></div><div class="section-row"><h2>Active units</h2><span class="subhead">'+units.length+' units</span></div>'+
+  view.innerHTML='<div class="page-top"><div><p class="eyebrow">'+homeDate()+'</p><h1 id="homeGreeting">'+homeGreeting()+'.</h1><p class="subhead">Your farm at a glance.</p></div><div class="home-actions">'+(role!=="worker"?'<button class="secondary-button" data-share-farm>Share farm</button>':"")+'<button class="primary-button" data-open-add>＋ Add record</button></div></div><div class="section-row"><h2>Active units</h2><span class="subhead">'+units.length+' units</span></div>'+
     (units.length?'<section class="unit-grid">'+units.map((u)=>'<article class="unit-card species-'+esc(u.species)+'" data-open-unit="'+esc(u.id)+'" tabindex="0" role="button"><div class="unit-type"><i class="species-dot"></i>'+esc(species[u.species].singular)+'<span class="status '+(u.status||"on-track")+'"><i></i>'+(u.status?"Check target":"On track")+'</span></div><h3>'+esc(u.name)+'</h3><div class="unit-meta">'+esc(u.meta)+'</div><div class="unit-metric"><strong>'+esc(u.headline)+'</strong><span>'+esc(u.metric)+'</span></div></article>').join("")+'</section>':'<div class="empty-state"><h3>No units yet</h3><p>Add your first unit to begin keeping records for the farm.</p><button class="primary-button" data-open-species="broiler">Set up a unit</button></div>')+
     '<section class="species-section"><div class="section-row"><h2>Browse by species</h2><span class="subhead">5 production types</span></div><div class="species-grid">'+Object.entries(species).map(([id,s])=>'<button class="species-tile species-'+id+'" data-open-species="'+id+'">'+icon(id)+'<strong>'+s.name+'</strong><small>'+s.singular+'</small></button>').join("")+'</div></section>';
 }
@@ -259,6 +263,7 @@ document.addEventListener("submit",async(e)=>{
   if(e.target.id==="newUnitForm"){e.preventDefault();const sp=e.target.dataset.species,id=idNew();await saveItem("unit",{species:sp,name:document.querySelector("#newUnitName").value.trim(),start_date:document.querySelector("#newUnitStart").value,initial_count:Number(document.querySelector("#newUnitCount").value||0),house:document.querySelector("#newUnitHouse").value.trim(),house_length_m:document.querySelector("#newUnitLength").value,house_width_m:document.querySelector("#newUnitWidth").value},id);closeSheet();showPage("species",sp);}
 });
 function toggleTheme(){const n=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=n;try{localStorage.setItem("saagi-theme",n);}catch{}}
+window.setInterval(()=>{const heading=document.querySelector("#homeGreeting");if(heading)heading.textContent=homeGreeting()+".";},60000);
 document.querySelectorAll("#themeToggle,#mobileThemeToggle").forEach((b)=>b.addEventListener("click",toggleTheme));
 try{const saved=localStorage.getItem("saagi-theme");if(saved==="light"||saved==="dark")document.documentElement.dataset.theme=saved;}catch{}
 sheetRoot.addEventListener("click",(e)=>{if(e.target.matches(".sheet-scrim"))closeSheet();});
