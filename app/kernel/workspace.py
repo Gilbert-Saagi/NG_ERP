@@ -18,7 +18,7 @@ router = APIRouter(prefix="/workspace")
 
 class WorkspaceWrite(BaseModel):
     id: UUID
-    kind: Literal["unit", "daily", "event", "ledger"]
+    kind: Literal["unit", "daily", "event", "ledger", "medical"]
     payload: dict[str, Any] = Field(default_factory=dict)
     deleted: bool = False
 
@@ -65,7 +65,7 @@ def save_record(farm_id: UUID, payload: WorkspaceWrite, request: Request, respon
         raise HTTPException(413, "This record is too large to save.")
     if not db.get(Farm, farm_id):
         raise HTTPException(404, "Farm not found.")
-    if payload.kind in {"daily", "event", "ledger"}:
+    if payload.kind in {"daily", "event", "ledger", "medical"}:
         try:
             unit_id = UUID(str(payload.payload.get("unit_id", "")))
         except ValueError as exc:
