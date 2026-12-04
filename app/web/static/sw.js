@@ -1,4 +1,4 @@
-const CACHE = "saagi-successor-shell-v10";
+const CACHE = "saagi-successor-shell-v11";
 const SHELL = ["/", "/classic", "/broilers", "/successor", "/sign-in", "/register", "/static/offline.html", "/static/css/app.css", "/static/css/broiler.css",
   "/static/css/successor.css", "/static/js/successor.js",
   "/static/js/successor-store.js", "/static/js/auth.js",
