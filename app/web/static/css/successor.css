@@ -176,6 +176,7 @@ h3 { margin-bottom: 5px; font-size: 15px; font-weight: 620; }
 .field[hidden] { display: none; }
 .field label { color: var(--muted); font-size: 10px; }
 .field input, .field select, .field textarea { width: 100%; min-height: 41px; padding: 0 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); font-size: 12px; }
+.field input.calculated-eggs { background: var(--surface-raised); color: var(--accent); font-weight: 650; }
 .field textarea { min-height: 70px; padding-top: 10px; resize: vertical; }
 .entry-form .wide { grid-column: 1 / -1; }
 .entry-side { padding: 12px 0; background: transparent; border-radius: 0; }
