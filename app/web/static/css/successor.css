@@ -204,6 +204,10 @@ h3 { margin-bottom: 5px; font-size: 15px; font-weight: 620; }
 .sheet-handle { width: 38px; height: 4px; margin: 2px auto 22px; border-radius: 3px; background: var(--line); }
 .sheet h2 { margin-bottom: 18px; }
 .sheet-form { display: grid; gap: 13px; }
+.layer-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-raised); }
+.layer-settings h3 { grid-column: 1 / -1; margin: 0; }
+.sale-total { margin: 0; padding: 10px 0; color: var(--muted); font-size: 12px; }
+.sale-total strong { color: var(--ink); }
 .sheet .sector-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 14px; padding: 13px; border: 1px solid var(--line); border-radius: 12px; }
 .sheet .sector-choices legend { padding: 0 5px; color: var(--ink); font-size: 12px; font-weight: 650; }
 .sheet .sector-choices label, .sheet .permission-choice { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
