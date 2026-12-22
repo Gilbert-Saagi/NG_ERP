@@ -13,6 +13,7 @@ from app.core.config import get_settings
 from app.core.db import get_db
 from app.core.models import Farm, FarmInvite, FarmMember, PasswordReset, User, UserSession
 from app.core.security import expiry, hash_password, new_token, token_digest, verify_password
+from app.kernel.sectors import DEFAULT_SECTORS, SECTORS
 
 router = APIRouter(prefix="/auth")
 COOKIE_NAME = "b_records_session"
@@ -25,6 +26,7 @@ class RegisterInput(BaseModel):
     phone: str | None = Field(default=None, min_length=7, max_length=32)
     password: str = Field(min_length=10, max_length=256)
     farm_name: str = Field(min_length=1, max_length=160)
+    sector_ids: list[str] = Field(default_factory=lambda: DEFAULT_SECTORS.copy(), max_length=len(SECTORS))
     invite_code: str | None = Field(default=None, max_length=200)
 
     @field_validator("display_name", "farm_name")
@@ -40,6 +42,13 @@ class RegisterInput(BaseModel):
         if not self.email and not self.phone:
             raise ValueError("Enter an email address or phone number.")
         return self
+
+    @field_validator("sector_ids")
+    @classmethod
+    def valid_sectors(cls, value: list[str]) -> list[str]:
+        if not value or len(value) != len(set(value)) or any(key not in SECTORS for key in value):
+            raise ValueError("Choose at least one valid farm sector.")
+        return value
 
 
 class LoginInput(BaseModel):
@@ -93,10 +102,12 @@ def register(payload: RegisterInput, request: Request, response: Response,
     db.flush()
     if invite:
         farm_id = invite.farm_id
-        db.add(FarmMember(farm_id=farm_id, user_id=user.id, role=invite.role))
+        db.add(FarmMember(farm_id=farm_id, user_id=user.id, role=invite.role,
+                          sector_ids=invite.sector_ids, can_submit_reports=invite.can_submit_reports,
+                          can_view_money=invite.can_view_money))
         invite.used_at = datetime.now(UTC)
     else:
-        farm = Farm(name=payload.farm_name.strip())
+        farm = Farm(name=payload.farm_name.strip(), sectors=payload.sector_ids)
         db.add(farm)
         db.flush()
         farm_id = farm.id
@@ -121,7 +132,9 @@ def login(payload: LoginInput, request: Request, response: Response,
         membership = db.scalar(select(FarmMember).where(
             FarmMember.farm_id == invite.farm_id, FarmMember.user_id == user.id))
         if not membership:
-            db.add(FarmMember(farm_id=invite.farm_id, user_id=user.id, role=invite.role))
+            db.add(FarmMember(farm_id=invite.farm_id, user_id=user.id, role=invite.role,
+                              sector_ids=invite.sector_ids, can_submit_reports=invite.can_submit_reports,
+                              can_view_money=invite.can_view_money))
         invite.used_at = datetime.now(UTC)
         joined_farm_id = invite.farm_id
     csrf = _set_session(db, user, response)

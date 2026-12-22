@@ -13,6 +13,7 @@ from sqlalchemy import (
     String,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
@@ -41,6 +42,7 @@ class Farm(Base):
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     timezone: Mapped[str] = mapped_column(String(64), default="Africa/Kampala", nullable=False)
     currency: Mapped[str] = mapped_column(String(3), default="UGX", nullable=False)
+    sectors: Mapped[list[str]] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"), nullable=False)
     change_seq: Mapped[int] = mapped_column(BigInteger, default=0, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -53,6 +55,9 @@ class FarmMember(Base):
     farm_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("farms.id", ondelete="CASCADE"))
     user_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"))
     role: Mapped[str] = mapped_column(String(16), nullable=False)
+    sector_ids: Mapped[list[str]] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"), nullable=False)
+    can_submit_reports: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    can_view_money: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -62,6 +67,9 @@ class FarmInvite(Base):
     token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
     farm_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("farms.id", ondelete="CASCADE"), index=True)
     role: Mapped[str] = mapped_column(String(16), default="worker", nullable=False)
+    sector_ids: Mapped[list[str]] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"), nullable=False)
+    can_submit_reports: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    can_view_money: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_by: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("users.id"))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

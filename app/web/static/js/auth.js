@@ -11,6 +11,10 @@ if (form) {
       const csrfData = await csrfResponse.json();
       if (!csrfResponse.ok) throw new Error(csrfData.detail || "Could not start sign-in.");
       const values = Object.fromEntries(new FormData(form).entries());
+      if (form.dataset.mode === "register" && !values.invite_code) {
+        values.sector_ids = [...new FormData(form).getAll("sector_ids")];
+        if (!values.sector_ids.length) throw new Error("Choose at least one sector for your farm.");
+      }
       for (const optional of ["email", "phone", "invite_code"]) {
         if (values[optional] === "") delete values[optional];
       }

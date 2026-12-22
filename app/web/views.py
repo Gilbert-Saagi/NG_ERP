@@ -3,6 +3,7 @@ from pathlib import Path
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.templating import Jinja2Templates
+from app.kernel.sectors import SECTORS
 
 ROOT = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=ROOT / "templates")
@@ -37,6 +38,7 @@ def register(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(request, "auth.html", {
         "mode": "register", "token": "", "invite_code": request.query_params.get("invite", ""),
         "next_url": request.query_params.get("next", "/successor"),
+        "sectors": list(SECTORS.items()),
     })
 
 
