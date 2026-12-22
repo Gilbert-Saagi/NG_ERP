@@ -100,6 +100,9 @@ async function initialize() {
     if(!farm) { view.innerHTML='<p class="empty-inline">No farm is linked to this account. Ask a farm owner for an invitation link.</p>'; return; }
     farmId=farm.id; farmName=farm.name; role=farm.role; activeSectorIds=role==="worker"?(farm.sector_ids||[]):(farm.sectors||Object.keys(species)); canSubmitReports=role!=="worker"||Boolean(farm.can_submit_reports); canViewMoney=role!=="worker"||Boolean(farm.can_view_money);
     document.querySelectorAll("[data-open-species]").forEach((button)=>{button.hidden=!activeSectorIds.includes(button.dataset.openSpecies);});
+    const poultryEnabled=activeSectorIds.some((id)=>["broiler","breeder","layer"].includes(id));
+    document.querySelector("[data-toggle-poultry]").hidden=!poultryEnabled;
+    if(!poultryEnabled)document.querySelector("#poultryFields").hidden=true;
     if(role==="worker"&&!canSubmitReports)document.querySelectorAll('[data-page="add"],[data-open-add]').forEach((button)=>{button.hidden=true;});
     await Promise.all([setLocalMeta("farm_id",farm.id),setLocalMeta("farm_name",farm.name),setLocalMeta("farm_role",farm.role),setLocalMeta("farm_sector_ids",activeSectorIds),setLocalMeta("farm_can_submit_reports",canSubmitReports),setLocalMeta("farm_can_view_money",canViewMoney),setLocalMeta("user_id",user.id),setLocalMeta("user_name",user.display_name)]);
     records=await mergeRemoteRecords(farmId,(await req("/api/v1/workspace/"+encodeURIComponent(farmId)+"/records")).items||[]);
@@ -230,6 +233,7 @@ function newUnitSheet(speciesId) { const s=species[speciesId]; openSheet("New "+
 async function shareSheet() { openSheet("Invite a farm member",'<p class="subhead">Choose which sectors this worker can access and whether they can submit daily reports or view money.</p><fieldset class="sector-choices"><legend>Sector access</legend>'+activeSpecies().map(([id,s])=>'<label><input type="checkbox" name="inviteSector" value="'+id+'" checked> '+esc(s.name)+'</label>').join("")+'</fieldset><label class="permission-choice"><input type="checkbox" id="inviteCanSubmit" checked> Can submit reports</label><label class="permission-choice"><input type="checkbox" id="inviteCanViewMoney"> Can view money</label><button class="primary-button" id="createInvite">Create invite link</button><p id="inviteMessage" class="form-message"></p>'); }
 document.addEventListener("click",async(e)=>{
   const t=e.target.closest("button,[data-open-species],[data-open-unit]"); if(!t)return;
+  if(t.matches("[data-toggle-poultry]")){const group=document.querySelector("#poultryFields"),expanded=t.getAttribute("aria-expanded")==="true";group.hidden=expanded;t.setAttribute("aria-expanded",String(!expanded));return;}
   if(t.matches("[data-med-add]")){addMedicalDraftRow();return;}
   if(t.matches("[data-plan-vaccine]")){addMedicalDraftRow({day:Number(t.dataset.planVaccine),date:t.dataset.planDate,name:t.dataset.planName});return;}
   if(t.matches("[data-enable-reminders]")){if(!("Notification"in window)){t.textContent="Browser notifications unavailable";return;}const permission=await Notification.requestPermission();t.textContent=permission==="granted"?"Reminders enabled":permission==="denied"?"Notifications blocked":"Allow reminders in browser settings";void checkVaccineReminders();return;}

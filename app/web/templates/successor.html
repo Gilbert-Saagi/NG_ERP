@@ -16,9 +16,9 @@
       <a class="wordmark" href="#home" aria-label="SAAGI home"><span class="brand-mark">S</span><span>SAAGI</span></a>
       <nav class="rail-nav">
         <button class="nav-item active" data-page="home"><span class="nav-glyph">⌂</span>Home</button>
-        <div class="rail-heading">SECTORS</div>
-        <button class="nav-item sector-parent" data-open-species="broiler"><span class="nav-glyph">♧</span>Poultry</button>
-        <div class="sector-children"><button class="nav-item" data-open-species="broiler">Broilers</button><button class="nav-item" data-open-species="breeder">Breeders</button><button class="nav-item" data-open-species="layer">Layers</button></div>
+        <div class="rail-heading">FIELDS</div>
+        <button class="nav-item sector-parent" type="button" data-toggle-poultry aria-expanded="false" aria-controls="poultryFields"><span class="nav-glyph">♧</span><span>Poultry</span><span class="nav-chevron" aria-hidden="true">▾</span></button>
+        <div class="sector-children" id="poultryFields" hidden><button class="nav-item" data-open-species="broiler">Broilers</button><button class="nav-item" data-open-species="breeder">Breeders</button><button class="nav-item" data-open-species="layer">Layers</button></div>
         <button class="nav-item" data-open-species="pig"><span class="nav-glyph">♧</span>Pigs</button>
         <button class="nav-item" data-open-species="goat"><span class="nav-glyph">♧</span>Goats</button>
         <button class="nav-item" data-open-species="bsf"><span class="nav-glyph">✳</span>BSF</button>

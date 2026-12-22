@@ -55,6 +55,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .rail-nav { display: grid; gap: 5px; margin-top: 32px; overflow-y: auto; min-height: 0; padding-right: 3px; }
 .rail-heading { margin: 14px 10px 3px; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .14em; }
 .sector-children { display: grid; gap: 2px; margin: -3px 0 3px 25px; padding-left: 8px; border-left: 1px solid var(--line); }
+.sector-children[hidden] { display: none; }
+.sector-parent .nav-chevron { margin-left: auto; font-size: 12px; transition: transform .16s ease; }
+.sector-parent[aria-expanded="true"] .nav-chevron { transform: rotate(180deg); }
 .sector-children .nav-item { min-height: 32px; padding-left: 9px; font-size: 11px; }
 .nav-item { width: 100%; min-height: 44px; border: 0; border-radius: 10px; background: transparent; display: flex; align-items: center; gap: 12px; padding: 0 12px; text-align: left; color: var(--muted); font-size: 13px; transition: background .16s ease, color .16s ease, transform .16s ease; }
 .nav-item[hidden] { display: none !important; }
