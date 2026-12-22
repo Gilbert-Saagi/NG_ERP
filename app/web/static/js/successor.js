@@ -134,10 +134,39 @@ function homeGreeting() {
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Africa/Nairobi" }).format(new Date()));
   return hour >= 5 && hour < 12 ? "Good morning" : hour < 17 && hour >= 12 ? "Good afternoon" : "Good evening";
 }
+function farmDateKey(date=new Date()) {
+  const parts=new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:"Africa/Kampala"}).formatToParts(date);
+  const value=Object.fromEntries(parts.map((part)=>[part.type,part.value]));
+  return value.year+"-"+value.month+"-"+value.day;
+}
+function renderManagementOverview() {
+  const today=farmDateKey(), month=today.slice(0,7), unitById=new Map(units.map((unit)=>[unit.id,unit]));
+  const daily=records.filter((record)=>record.kind==="daily"&&!record.deleted&&unitById.has(record.payload?.unit_id));
+  const ledger=records.filter((record)=>record.kind==="ledger"&&!record.deleted&&unitById.has(record.payload?.unit_id));
+  const monthLedger=ledger.filter((record)=>String(record.payload.date||"").startsWith(month));
+  const revenue=monthLedger.filter((record)=>record.payload.entry_type==="sale").reduce((sum,record)=>sum+Number(record.payload.amount||0),0);
+  const expenses=monthLedger.filter((record)=>record.payload.entry_type==="cost").reduce((sum,record)=>sum+Number(record.payload.amount||0),0);
+  const showMoney=(amount)=>canViewMoney?money(amount):"Private";
+  const fields=activeSpecies().map(([id,definition])=>{
+    const fieldUnits=units.filter((unit)=>unit.species===id), ids=new Set(fieldUnits.map((unit)=>unit.id));
+    const fieldDaily=daily.filter((record)=>ids.has(record.payload.unit_id));
+    const todayCount=fieldDaily.filter((record)=>record.payload.date===today).length;
+    const latest=fieldDaily.reduce((value,record)=>String(record.payload.date||"")>value?String(record.payload.date):value,"");
+    const fieldLedger=ledger.filter((record)=>ids.has(record.payload.unit_id)&&String(record.payload.date||"").startsWith(month));
+    const income=fieldLedger.filter((record)=>record.payload.entry_type==="sale").reduce((sum,record)=>sum+Number(record.payload.amount||0),0);
+    const cost=fieldLedger.filter((record)=>record.payload.entry_type==="cost").reduce((sum,record)=>sum+Number(record.payload.amount||0),0);
+    const status=!fieldUnits.length?"Setup needed":todayCount?"Reported today":"Pending today";
+    return {id,name:definition.name,units:fieldUnits.length,latest,todayCount,income,cost,status};
+  });
+  const tracked=fields.filter((field)=>field.units>0), submitted=tracked.filter((field)=>field.todayCount>0).length;
+  const pending=tracked.length-submitted;
+  return '<section class="overview-section"><div class="section-row"><div><h2>Farm overview</h2><p class="subhead">Month to date and report activity across your enabled fields.</p></div><span class="overview-date">'+today+'</span></div><div class="overview-cards"><article class="overview-card"><span>Revenue · month to date</span><strong>'+showMoney(revenue)+'</strong></article><article class="overview-card"><span>Expenses · month to date</span><strong>'+showMoney(expenses)+'</strong></article><article class="overview-card"><span>Profit · month to date</span><strong>'+showMoney(revenue-expenses)+'</strong></article><article class="overview-card"><span>Reports pending today</span><strong>'+pending+'</strong><small>'+submitted+' of '+tracked.length+' fields reported</small></article></div><div class="overview-panel"><div class="section-row"><div><h2>Field report status</h2><p class="subhead">Daily activity and month-to-date finances</p></div></div><div class="table-wrap"><table class="record-table overview-table"><thead><tr><th>Field</th><th>Units</th><th>Today’s reports</th><th>Latest report</th><th>Revenue MTD</th><th>Expenses MTD</th><th>Profit MTD</th><th>Status</th></tr></thead><tbody>'+fields.map((field)=>'<tr data-open-species="'+field.id+'" tabindex="0" role="button"><td><strong>'+esc(field.name)+'</strong></td><td>'+field.units+'</td><td>'+field.todayCount+'</td><td>'+esc(field.latest||"—")+'</td><td>'+showMoney(field.income)+'</td><td>'+showMoney(field.cost)+'</td><td>'+showMoney(field.income-field.cost)+'</td><td><span class="overview-status '+(field.status==="Pending today"?"pending":field.status==="Setup needed"?"setup":"reported")+'">'+field.status+'</span></td></tr>').join("")+'</tbody></table></div></div></section>';
+}
 function renderHome() {
   activateNav("home");
   view.innerHTML='<div class="page-top"><div><p class="eyebrow">'+homeDate()+'</p><h1 id="homeGreeting">'+homeGreeting()+'.</h1><p class="subhead">Your farm at a glance.</p></div><div class="home-actions">'+(role!=="worker"?'<button class="secondary-button" data-share-farm>Share farm</button>':"")+'<button class="primary-button" data-open-add>＋ Add record</button></div></div><div class="section-row"><h2>Active units</h2><span class="subhead">'+units.length+' units</span></div>'+
     (units.length?'<section class="unit-grid">'+units.map((u)=>'<article class="unit-card species-'+esc(u.species)+'" data-open-unit="'+esc(u.id)+'" tabindex="0" role="button"><div class="unit-type"><i class="species-dot"></i>'+esc(species[u.species].singular)+'<span class="status '+(u.status||"on-track")+'"><i></i>'+(u.status?"Check target":"On track")+'</span></div><h3>'+esc(u.name)+'</h3><div class="unit-meta">'+esc(u.meta)+'</div><div class="unit-metric"><strong>'+esc(u.headline)+'</strong><span>'+esc(u.metric)+'</span></div></article>').join("")+'</section>':'<div class="empty-state"><h3>No units yet</h3><p>Add your first unit to begin keeping records for the farm.</p><button class="primary-button" data-open-species="'+(activeSectorIds[0]||"broiler")+'">Set up a unit</button></div>');
+  view.insertAdjacentHTML("beforeend",renderManagementOverview());
   if(role==="worker"&&!canSubmitReports)view.querySelectorAll("[data-open-add]").forEach((button)=>button.hidden=true);
 }
 function renderSpecies(id) {
@@ -253,7 +282,7 @@ document.addEventListener("click",async(e)=>{
   if(t.matches("#createInvite")) { try { const sector_ids=[...document.querySelectorAll('[name="inviteSector"]:checked')].map((n)=>n.value); if(!sector_ids.length)throw new Error("Choose at least one sector."); const r=await req("/api/v1/farms/"+farmId+"/invite",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":csrfToken},body:JSON.stringify({sector_ids,can_submit_reports:document.querySelector("#inviteCanSubmit").checked,can_view_money:document.querySelector("#inviteCanViewMoney").checked})}); document.querySelector("#inviteMessage").innerHTML='<input class="invite-link" readonly value="'+esc(r.invite_url)+'"><button class="text-button" id="copyInvite">Copy link</button>'; } catch(err){document.querySelector("#inviteMessage").textContent=err.message;} }
   if(t.matches("#copyInvite")) { await navigator.clipboard?.writeText(document.querySelector(".invite-link").value); t.textContent="Copied"; }
 });
-document.addEventListener("keydown",(e)=>{if(e.key==="Escape"&&!sheetRoot.hidden)closeSheet(); if((e.key==="Enter"||e.key===" ")&&e.target.matches(".unit-card")){e.preventDefault();currentSection="Today";showPage("unit",e.target.dataset.openUnit);}});
+document.addEventListener("keydown",(e)=>{if(e.key==="Escape"&&!sheetRoot.hidden)closeSheet(); if((e.key==="Enter"||e.key===" ")&&e.target.matches(".unit-card")){e.preventDefault();currentSection="Today";showPage("unit",e.target.dataset.openUnit);} if((e.key==="Enter"||e.key===" ")&&e.target.matches('[data-open-species][role="button"]')){e.preventDefault();showPage("species",e.target.dataset.openSpecies);}});
 document.addEventListener("input",(e)=>{
   const form=e.target.closest("form"); if(form)form.dataset.dirty="true";
   if(e.target.matches('#dailyForm [name="water_l"], #quickWater')){e.target.dataset.manual="true";return;}
